@@ -1,0 +1,173 @@
+{
+  "scenarioId": "field-badge-evidence-scenario-a",
+  "recordedAt": "2026-11-30T11:00:00.000Z",
+  "description": "离线智能工牌资料的本地合成资料，只记录输入事实，不预设业务处理结果。",
+  "actors": [
+    {
+      "actorId": "actor-1",
+      "role": "scheduler",
+      "label": "合成角色 1"
+    },
+    {
+      "actorId": "actor-2",
+      "role": "technician",
+      "label": "合成角色 2"
+    },
+    {
+      "actorId": "actor-3",
+      "role": "resident_witness",
+      "label": "合成角色 3"
+    }
+  ],
+  "devices": [
+    {
+      "deviceId": "field-badge-evidence-device-1",
+      "kind": "worker_badge",
+      "epoch": "epoch-1",
+      "registeredAt": "2026-11-28T08:00:00.000Z"
+    },
+    {
+      "deviceId": "field-badge-evidence-device-2",
+      "kind": "door_reader",
+      "epoch": "epoch-2",
+      "registeredAt": "2026-11-28T08:01:00.000Z"
+    },
+    {
+      "deviceId": "field-badge-evidence-device-3",
+      "kind": "service_tool",
+      "epoch": "epoch-3",
+      "registeredAt": "2026-11-28T08:02:00.000Z"
+    }
+  ],
+  "contracts": [
+    {
+      "contractId": "field-badge-evidence-contract-a",
+      "kind": "operating_scope",
+      "version": "v1",
+      "issuedAt": "2026-11-30T08:00:00.000Z",
+      "payload": {
+        "scope": "synthetic-a"
+      }
+    },
+    {
+      "contractId": "field-badge-evidence-contract-b",
+      "kind": "updated_boundary",
+      "version": "v2",
+      "issuedAt": "2026-11-30T09:15:00.000Z",
+      "payload": {
+        "scope": "synthetic-b"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "envelopeId": "env-001",
+      "messageId": "msg-001",
+      "deviceId": "field-badge-evidence-device-1",
+      "deviceEpoch": "epoch-1",
+      "reportedBy": "actor-1",
+      "operation": "assignment_issued",
+      "sequence": 1,
+      "observedAt": "2026-11-30T09:00:00.000Z",
+      "receivedAt": "2026-11-30T9:00:05.000Z",
+      "payload": {
+        "syntheticValue": 10,
+        "contractVersion": "v1"
+      }
+    },
+    {
+      "envelopeId": "env-002",
+      "messageId": "msg-002",
+      "deviceId": "field-badge-evidence-device-2",
+      "deviceEpoch": "epoch-2",
+      "reportedBy": "actor-2",
+      "operation": "visit_started",
+      "sequence": 2,
+      "observedAt": "2026-11-30T09:05:00.000Z",
+      "receivedAt": "2026-11-30T10:12:05.000Z",
+      "payload": {
+        "syntheticValue": 11,
+        "contractVersion": "v1"
+      }
+    },
+    {
+      "envelopeId": "env-003",
+      "messageId": "msg-003",
+      "deviceId": "field-badge-evidence-device-3",
+      "deviceEpoch": "epoch-3",
+      "reportedBy": "actor-3",
+      "operation": "authorization_changed",
+      "sequence": 3,
+      "observedAt": "2026-11-30T09:10:00.000Z",
+      "receivedAt": "2026-11-30T9:10:05.000Z",
+      "payload": {
+        "syntheticValue": 12,
+        "contractVersion": "v1"
+      }
+    },
+    {
+      "envelopeId": "env-004",
+      "messageId": "msg-004",
+      "deviceId": "field-badge-evidence-device-1",
+      "deviceEpoch": "epoch-1",
+      "reportedBy": "actor-1",
+      "operation": "evidence_recorded",
+      "sequence": 4,
+      "observedAt": "2026-11-30T09:15:00.000Z",
+      "receivedAt": "2026-11-30T9:15:05.000Z",
+      "payload": {
+        "syntheticValue": 13,
+        "contractVersion": "v1"
+      }
+    },
+    {
+      "envelopeId": "env-005",
+      "messageId": "msg-005",
+      "deviceId": "field-badge-evidence-device-2",
+      "deviceEpoch": "epoch-2",
+      "reportedBy": "actor-2",
+      "operation": "visit_witnessed",
+      "sequence": 5,
+      "observedAt": "2026-11-30T09:20:00.000Z",
+      "receivedAt": "2026-11-30T9:20:05.000Z",
+      "payload": {
+        "syntheticValue": 14,
+        "contractVersion": "v2"
+      }
+    },
+    {
+      "envelopeId": "env-006",
+      "messageId": "msg-002",
+      "deviceId": "field-badge-evidence-device-3",
+      "deviceEpoch": "epoch-3",
+      "reportedBy": "actor-3",
+      "operation": "assignment_issued",
+      "sequence": 6,
+      "observedAt": "2026-11-30T09:25:00.000Z",
+      "receivedAt": "2026-11-30T10:32:05.000Z",
+      "payload": {
+        "syntheticValue": 15,
+        "contractVersion": "v2"
+      }
+    },
+    {
+      "envelopeId": "env-007",
+      "messageId": "msg-007",
+      "deviceId": "field-badge-evidence-device-1",
+      "deviceEpoch": "epoch-1",
+      "reportedBy": "actor-1",
+      "operation": "visit_started",
+      "sequence": 7,
+      "observedAt": "2026-11-30T09:30:00.000Z",
+      "receivedAt": "2026-11-30T9:30:05.000Z",
+      "payload": {
+        "syntheticValue": 16,
+        "contractVersion": "v2"
+      }
+    }
+  ],
+  "notes": [
+    "工牌绑定、人员资格和工单授权是不同版本域，全部身份均为合成标识。",
+    "所有人员、设施、设备、时间和数值均为本地合成。"
+  ]
+}
