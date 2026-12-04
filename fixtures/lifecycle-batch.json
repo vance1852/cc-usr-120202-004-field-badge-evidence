@@ -1,0 +1,142 @@
+{
+  "batchId": "lifecycle-batch-02",
+  "description": "另一批合成人员、工牌、工单与事件：用于验证派发、离线开始、改派、资格变化、同意撤回、证据回传（重复/迟到/替换工牌补传/跨单探针）与结单。全部身份、时间、数值均为本地合成。",
+  "clockBase": "2026-12-04T10:00:00+08:00",
+  "regionCode": "RJ-03",
+  "people": [
+    { "id": "W-ZHAO", "role": "worker", "label": "赵建（维修员·旧工牌）" },
+    { "id": "W-QIAN", "role": "worker", "label": "钱锐（维修员·新人）" },
+    { "id": "dispatcher-01", "role": "scheduler", "label": "调度员 小周" },
+    { "id": "R-LIN", "role": "resident_witness", "label": "林岚（H-101 住户）" },
+    { "id": "R-ZHOU", "role": "resident_witness", "label": "周敏（H-102 住户）" },
+    { "id": "R-WU", "role": "resident_witness", "label": "吴迪（H-103 住户）" },
+    { "id": "R-CHEN", "role": "resident_witness", "label": "陈昊（H-104 住户）" },
+    { "id": "R-SUN", "role": "resident_witness", "label": "孙悦（H-105 住户）" }
+  ],
+  "households": [
+    { "id": "H-101", "residentId": "R-LIN", "regionCode": "RJ-03", "address": "银杏里 3 栋 101" },
+    { "id": "H-102", "residentId": "R-ZHOU", "regionCode": "RJ-03", "address": "银杏里 3 栋 102" },
+    { "id": "H-103", "residentId": "R-WU", "regionCode": "RJ-03", "address": "银杏里 3 栋 103" },
+    { "id": "H-104", "residentId": "R-CHEN", "regionCode": "RJ-03", "address": "银杏里 3 栋 104" },
+    { "id": "H-105", "residentId": "R-SUN", "regionCode": "RJ-03", "address": "银杏里 3 栋 105" }
+  ],
+  "qualifications": [
+    { "id": "QZ-REPAIR", "workerId": "W-ZHAO", "tradeCode": "gas_repair", "regionCode": "RJ-03", "validFromMin": -2880, "validToMin": 43200 },
+    { "id": "QZ-CLOSE", "workerId": "W-ZHAO", "tradeCode": "safe_close", "regionCode": "RJ-03", "validFromMin": -2880, "validToMin": 43200 },
+    { "id": "QQ-REPAIR", "workerId": "W-QIAN", "tradeCode": "gas_repair", "regionCode": "RJ-03", "validFromMin": -2880, "validToMin": 43200 },
+    { "id": "QQ-CLOSE", "workerId": "W-QIAN", "tradeCode": "safe_close", "regionCode": "RJ-03", "validFromMin": -2880, "validToMin": 43200 },
+    { "id": "QQ-INSPECT", "workerId": "W-QIAN", "tradeCode": "short_inspect", "regionCode": "RJ-03", "validFromMin": -2880, "validToMin": 43200 }
+  ],
+  "badges": [
+    { "badgeId": "B-ZHAO-OLD", "workerId": "W-ZHAO", "epoch": 1, "keyId": "K-ZHAO-OLD", "label": "赵建旧工牌（后失联）" },
+    { "badgeId": "B-QIAN", "workerId": "W-QIAN", "epoch": 1, "keyId": "K-QIAN", "label": "钱锐工牌" },
+    { "badgeId": "B-ZHAO-NEW", "workerId": "W-ZHAO", "epoch": 2, "keyId": "K-ZHAO-NEW", "label": "赵建替换工牌（绑定代际 2）", "replacementFor": "B-ZHAO-OLD" }
+  ],
+  "orders": [
+    {
+      "orderId": "WO-5001", "householdId": "H-101", "residentId": "R-LIN", "regionCode": "RJ-03",
+      "title": "银杏里3-101 燃气维修与安全收尾",
+      "requiredSteps": [
+        { "code": "start", "label": "开始与身份范围核验" },
+        { "code": "key_operation", "label": "关键维修操作", "qualTrade": "gas_repair" },
+        { "code": "safe_close", "label": "安全收尾", "qualTrade": "safe_close" }
+      ]
+    },
+    {
+      "orderId": "WO-5002", "householdId": "H-102", "residentId": "R-ZHOU", "regionCode": "RJ-03",
+      "title": "银杏里3-102 短时段入户检查",
+      "requiredSteps": [
+        { "code": "short_inspection", "label": "短时入户检查", "qualTrade": "short_inspect" }
+      ]
+    },
+    {
+      "orderId": "WO-5003", "householdId": "H-103", "residentId": "R-WU", "regionCode": "RJ-03",
+      "title": "银杏里3-103 维修派单（资质恢复+替换工牌后）",
+      "requiredSteps": [
+        { "code": "start", "label": "开始与身份范围核验" },
+        { "code": "key_operation", "label": "关键维修操作", "qualTrade": "gas_repair" }
+      ]
+    },
+    {
+      "orderId": "WO-5004", "householdId": "H-104", "residentId": "R-CHEN", "regionCode": "RJ-03",
+      "title": "银杏里3-104 已开始待收尾",
+      "requiredSteps": [
+        { "code": "start", "label": "开始与身份范围核验" },
+        { "code": "safe_close", "label": "安全收尾", "qualTrade": "safe_close" }
+      ]
+    },
+    {
+      "orderId": "WO-5005", "householdId": "H-105", "residentId": "R-SUN", "regionCode": "RJ-03",
+      "title": "银杏里3-105 撤回同意后的离线旧授权使用",
+      "requiredSteps": [
+        { "code": "start", "label": "开始与身份范围核验" },
+        { "code": "safe_close", "label": "安全收尾", "qualTrade": "safe_close" }
+      ]
+    }
+  ],
+  "script": [
+    { "do": "dispatch", "at": 5, "orderId": "WO-5001", "workerId": "W-ZHAO", "badgeId": "B-ZHAO-OLD", "steps": ["start", "key_operation", "safe_close"], "reason": "首批派单：按工单精确授权" },
+    { "do": "badge-sync", "at": 6, "badgeId": "B-ZHAO-OLD" },
+    { "do": "attest", "at": 8, "as": "a-5001-start-zhao", "residentId": "R-LIN", "orderId": "WO-5001", "type": "identity_scope_confirm", "workerId": "W-ZHAO", "badgeId": "B-ZHAO-OLD", "payload": { "via": "badge_resident_confirm" } },
+    { "do": "badge-record", "at": 9, "badgeId": "B-ZHAO-OLD", "messageId": "m-zhao-start", "seq": 1, "type": "visit_started", "stepCode": "start", "orderId": "WO-5001", "observedAt": 9, "payload": { "attestationRef": "a-5001-start-zhao" } },
+    { "do": "badge-send", "at": 9, "messageId": "m-zhao-start" },
+    { "do": "attest", "at": 12, "as": "a-5001-key", "residentId": "R-LIN", "orderId": "WO-5001", "type": "step_confirm", "workerId": "W-ZHAO", "badgeId": "B-ZHAO-OLD", "stepCode": "key_operation" },
+    { "do": "badge-record", "at": 13, "badgeId": "B-ZHAO-OLD", "messageId": "m-zhao-key", "seq": 2, "type": "action_recorded", "stepCode": "key_operation", "orderId": "WO-5001", "observedAt": 13, "payload": { "attestationRef": "a-5001-key" } },
+    { "do": "badge-send", "at": 13, "messageId": "m-zhao-key" },
+    { "do": "badge-redeliver", "at": 14, "messageId": "m-zhao-key" },
+    { "do": "qual-change", "at": 15, "qualId": "QZ-REPAIR", "status": "suspended", "reason": "资质临时失效：工种证件暂停（后台生效）" },
+    { "do": "reassign", "at": 18, "orderId": "WO-5001", "toWorkerId": "W-QIAN", "badgeId": "B-QIAN", "steps": ["safe_close"], "reason": "改派给具备安全收尾资质的钱锐" },
+    { "do": "attest", "at": 19, "residentId": "R-LIN", "orderId": "WO-5001", "type": "withdraw_consent", "workerId": "W-ZHAO", "payload": { "note": "住户撤回对原维修员的同意" } },
+    { "do": "badge-record", "at": 20, "badgeId": "B-ZHAO-OLD", "messageId": "m-zhao-stale-close", "seq": 3, "type": "action_recorded", "stepCode": "safe_close", "orderId": "WO-5001", "observedAt": 20, "payload": { "note": "弱网离线期间沿用旧授权记录收尾" } },
+    { "do": "dispatch-expect-error", "at": 22, "orderId": "WO-5003", "workerId": "W-ZHAO", "badgeId": "B-ZHAO-OLD", "steps": ["start", "key_operation"], "expectCode": "qualification_inactive" },
+    { "do": "badge-sync", "at": 25, "badgeId": "B-ZHAO-OLD" },
+    { "do": "badge-flush", "at": 26, "badgeId": "B-ZHAO-OLD" },
+    { "do": "badge-state", "at": 27, "sec": 5, "badgeId": "B-ZHAO-OLD", "keyStatus": "lost", "status": "lost", "reason": "旧工牌失联：限制承接新任务，已产证据保留归档" },
+    { "do": "dispatch-expect-error", "at": 27, "sec": 30, "orderId": "WO-5003", "workerId": "W-ZHAO", "badgeId": "B-ZHAO-OLD", "steps": ["start", "key_operation"], "expectCode": "badge_unavailable" },
+    { "do": "qual-change", "at": 28, "qualId": "QZ-REPAIR", "status": "active", "reason": "资质恢复有效" },
+    { "do": "badge-state", "at": 29, "badgeId": "B-ZHAO-NEW", "keyStatus": "active", "status": "bound", "reason": "替换工牌绑定代际 2 启用，新密钥" },
+    {
+      "do": "relay", "at": 30, "viaBadgeId": "B-ZHAO-NEW", "fromBadgeId": "B-ZHAO-OLD",
+      "records": [
+        { "messageId": "m-zhao-leave-16", "seq": 4, "type": "visit_left", "stepCode": null, "orderId": "WO-5001", "grantRef": "WO-5001:W-ZHAO", "observedAt": 16, "payload": { "note": "旧工牌离线记录的离开，由替换工牌补传" } }
+      ]
+    },
+    {
+      "do": "badge-record", "at": 31, "badgeId": "B-ZHAO-OLD", "messageId": "m-trap-cross-order", "seq": 5, "type": "action_recorded", "stepCode": "short_inspection", "orderId": "WO-5002", "observedAt": 31, "grantRef": "WO-5001:W-ZHAO", "payload": { "probe": true, "note": "跨工单/跨住户复用 O? 不，复用 5001 授权操作 5002 的陷阱" }
+    },
+    { "do": "badge-send", "at": 31, "messageId": "m-trap-cross-order" },
+    { "do": "badge-sync", "at": 33, "badgeId": "B-QIAN" },
+    { "do": "attest", "at": 34, "as": "a-5001-start-qian", "residentId": "R-LIN", "orderId": "WO-5001", "type": "identity_scope_confirm", "workerId": "W-QIAN", "badgeId": "B-QIAN", "payload": { "note": "改派后住户重新确认钱锐身份与剩余范围" } },
+    { "do": "badge-record", "at": 35, "badgeId": "B-QIAN", "messageId": "m-qian-5001-close", "seq": 1, "type": "action_recorded", "stepCode": "safe_close", "orderId": "WO-5001", "observedAt": 35, "payload": { "attestationRef": "a-5001-start-qian" } },
+    { "do": "badge-send", "at": 35, "messageId": "m-qian-5001-close" },
+    { "do": "attest", "at": 36, "as": "a-5001-delivery", "residentId": "R-LIN", "orderId": "WO-5001", "type": "delivery_witness", "workerId": "W-QIAN", "badgeId": "B-QIAN", "result": "confirmed", "payload": { "confirmedSteps": ["start", "key_operation", "safe_close"], "note": "住户对 WO-5001 整体交付结果见证（含赵建旧阶段）" } },
+    { "do": "close", "at": 37, "orderId": "WO-5001", "actorId": "dispatcher-01" },
+    { "do": "dispatch", "at": 39, "orderId": "WO-5002", "workerId": "W-QIAN", "badgeId": "B-QIAN", "steps": ["short_inspection"], "reason": "H-102 短检派单（仅钱锐持 short_inspect）" },
+    { "do": "attest", "at": 40, "as": "a-5002-start", "residentId": "R-ZHOU", "orderId": "WO-5002", "type": "identity_scope_confirm", "workerId": "W-QIAN", "badgeId": "B-QIAN" },
+    { "do": "badge-record", "at": 41, "badgeId": "B-QIAN", "messageId": "m-qian-5002-inspect", "seq": 2, "type": "action_recorded", "stepCode": "short_inspection", "orderId": "WO-5002", "observedAt": 41, "payload": { "attestationRef": "a-5002-start" } },
+    { "do": "badge-send", "at": 41, "messageId": "m-qian-5002-inspect" },
+    { "do": "badge-redeliver", "at": 41, "messageId": "m-qian-5002-inspect" },
+    { "do": "attest", "at": 42, "residentId": "R-ZHOU", "orderId": "WO-5002", "type": "delivery_witness", "workerId": "W-QIAN", "badgeId": "B-QIAN", "result": "confirmed", "payload": { "confirmedSteps": ["short_inspection"] } },
+    { "do": "close", "at": 43, "orderId": "WO-5002", "actorId": "dispatcher-01" },
+    { "do": "dispatch", "at": 44, "orderId": "WO-5003", "workerId": "W-ZHAO", "badgeId": "B-ZHAO-NEW", "steps": ["start", "key_operation"], "reason": "资质恢复且替换工牌启用后，赵建承接新任务" },
+    { "do": "badge-sync", "at": 44, "sec": 30, "badgeId": "B-ZHAO-NEW" },
+    { "do": "dispatch", "at": 45, "orderId": "WO-5004", "workerId": "W-QIAN", "badgeId": "B-QIAN", "steps": ["start", "safe_close"], "reason": "H-104 已派单待开始" },
+    { "do": "dispatch", "at": 46, "orderId": "WO-5005", "workerId": "W-ZHAO", "badgeId": "B-ZHAO-NEW", "steps": ["start", "safe_close"], "reason": "H-105 派单" },
+    { "do": "attest", "at": 47, "as": "a-5004-start", "residentId": "R-CHEN", "orderId": "WO-5004", "type": "identity_scope_confirm", "workerId": "W-QIAN", "badgeId": "B-QIAN" },
+    { "do": "badge-record", "at": 48, "badgeId": "B-QIAN", "messageId": "m-qian-5004-start", "seq": 3, "type": "visit_started", "stepCode": "start", "orderId": "WO-5004", "observedAt": 48, "payload": { "attestationRef": "a-5004-start" } },
+    { "do": "badge-send", "at": 48, "messageId": "m-qian-5004-start" },
+    { "do": "attest", "at": 49, "as": "a-5005-start", "residentId": "R-SUN", "orderId": "WO-5005", "type": "identity_scope_confirm", "workerId": "W-ZHAO", "badgeId": "B-ZHAO-NEW" },
+    { "do": "badge-record", "at": 50, "badgeId": "B-ZHAO-NEW", "messageId": "m-zhao-5005-start", "seq": 1, "type": "visit_started", "stepCode": "start", "orderId": "WO-5005", "observedAt": 50, "payload": { "attestationRef": "a-5005-start" } },
+    { "do": "badge-send", "at": 50, "messageId": "m-zhao-5005-start" },
+    { "do": "attest", "at": 51, "residentId": "R-SUN", "orderId": "WO-5005", "type": "withdraw_consent", "workerId": "W-ZHAO", "payload": { "note": "住户撤回同意；变更尚未同步到新工牌" } },
+    { "do": "badge-record", "at": 52, "badgeId": "B-ZHAO-NEW", "messageId": "m-zhao-5005-stale-close", "seq": 2, "type": "action_recorded", "stepCode": "safe_close", "orderId": "WO-5005", "observedAt": 52, "payload": { "note": "新工牌水位仍停在撤回之前，离线记录收尾" } },
+    { "do": "badge-send", "at": 53, "messageId": "m-zhao-5005-stale-close" }
+  ],
+  "expectedFinalBoard": {
+    "WO-5001": "delivered",
+    "WO-5002": "delivered",
+    "WO-5003": "entry_allowed",
+    "WO-5004": "wrapup_continuable",
+    "WO-5005": "evidence_pending"
+  }
+}

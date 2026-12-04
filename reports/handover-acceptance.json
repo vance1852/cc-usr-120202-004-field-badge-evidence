@@ -1,0 +1,5655 @@
+{
+  "A": {
+    "branchKey": "A",
+    "expectedResult": "第一户原维修员负责到底可同时兑现第二户旧预约，第一户仍要分别保留两人的见证。",
+    "scenarioContract": {
+      "first": "O",
+      "second": "P",
+      "localStopWitness": "resident signed receipt with S1 and S2 present",
+      "consent": {
+        "O": [
+          "S1",
+          "S2"
+        ],
+        "P": [
+          "S2"
+        ]
+      },
+      "nextVisit": {
+        "P": {
+          "confirmed": [
+            30,
+            31
+          ],
+          "alternative": [
+            36,
+            38
+          ],
+          "requiresSignedMove": true
+        }
+      },
+      "continuity": {
+        "O": {
+          "S1CanCompleteAt": 30,
+          "S2IfAcceptsMustStayUntil": 32,
+          "metersRequiresS2At": 33
+        }
+      },
+      "secondVisitDurationMinutes": 1,
+      "closeOnResidentWitnessOnly": true
+    },
+    "checks": [
+      {
+        "name": "工牌可离线验签后台授权能力",
+        "ok": true,
+        "detail": "Ed25519 授权签名校验通过"
+      },
+      {
+        "name": "跨住户/跨工单使用授权被硬拒绝",
+        "ok": true,
+        "detail": "{\"messageId\":\"msg-probe-cross-household\",\"evidenceId\":\"EV-1499c59ef756\",\"status\":\"rejected\",\"verdict\":\"rejected\",\"reasons\":[\"resident_confirmation_missing\",\"scope_order_mismatch\"],\"duplicate\":false}"
+      },
+      {
+        "name": "工牌/密钥与授权对象不一致被拒绝",
+        "ok": true,
+        "detail": "{\"messageId\":\"msg-probe-actor-mismatch\",\"evidenceId\":\"EV-dd5273a19e00\",\"status\":\"rejected\",\"verdict\":\"rejected\",\"reasons\":[\"qualification_not_held_at_observed_time\",\"resident_confirmation_missing\",\"grant_actor_mismatch\"],\"duplicate\":false}"
+      },
+      {
+        "name": "缺少动作证据或住户见证时后台不能结单",
+        "ok": true,
+        "detail": "结单条件不满足：需要全部步骤的已验证动作与住户交付见证"
+      },
+      {
+        "name": "现场资质：S1 持维修+安全收尾，S2 持安全收尾+计量+短检",
+        "ok": true,
+        "detail": "{\"S1_gas_repair\":true,\"S1_safe_close\":true,\"S2_safe_close\":true,\"S2_meter_inspect\":true,\"S2_short_inspect\":true,\"S1_meter_inspect\":false}"
+      },
+      {
+        "name": "现场资质：计量检查与 P 户短检只有 S2 具备",
+        "ok": true,
+        "detail": "{\"S1_gas_repair\":true,\"S1_safe_close\":true,\"S2_safe_close\":true,\"S2_meter_inspect\":true,\"S2_short_inspect\":true,\"S1_meter_inspect\":false}"
+      },
+      {
+        "name": "29 分 S2 到场只登记为到场事实，不生成授权",
+        "ok": true,
+        "detail": "{\"presenceId\":\"PR-f291ab496af9\",\"at\":1796347745000,\"workerId\":\"S2\",\"residentId\":null,\"orderId\":null,\"location\":\"BLDG-7\",\"kind\":\"person_at_door\",\"detail\":{}}"
+      },
+      {
+        "name": "工牌事件重复投递只产生一份设备事实",
+        "ok": true,
+        "detail": "duplicate=duplicate, evidenceCount=1"
+      },
+      {
+        "name": "旧工牌迟报（observedAt=28, receivedAt=34）归入 O 户 S1 旧阶段且裁决有效",
+        "ok": true,
+        "detail": "{\"status\":\"verified\",\"verdict\":\"verified\",\"observedAt\":1796347710000,\"receivedAt\":1796348040000,\"reasons\":[]}"
+      },
+      {
+        "name": "O 户已结单且看板分桶为「已经交付」",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "P 户已结单且看板分桶为「已经交付」",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "结束时复核队列已清空（探针均已硬拒或复核驳回）",
+        "ok": true,
+        "detail": "reviewQueue=0"
+      },
+      {
+        "name": "O 户结单保留实际办理分段（谁在何种授权下做了什么）",
+        "ok": true,
+        "detail": "[{\"w\":\"S1\",\"step\":\"start\",\"grant\":\"G-b5a99024d2a8\",\"verdict\":\"verified\"},{\"w\":\"S1\",\"step\":\"start\",\"grant\":\"G-b5a99024d2a8\",\"verdict\":\"verified\"},{\"w\":\"S1\",\"step\":\"key_operation\",\"grant\":\"G-b5a99024d2a8\",\"verdict\":\"verified\"},{\"w\":\"S1\",\"step\":\"safe_close\",\"grant\":\"G-b5a99024d2a8\",\"verdict\":\"verified\"},{\"w\":\"S2\",\"step\":\"meter_check\",\"grant\":\"G-e9efbae221d8\",\"verdict\":\"verified\"}]"
+      },
+      {
+        "name": "O 户结单保留住户交付见证",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径A：O 户未发生交接，S1 始终是负责人",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径A：O 户由 S1 办理开始(含迟报见证)/关键操作/安全收尾，S2 仅办理需资质的 meter_check",
+        "ok": true,
+        "detail": "S1=key_operation,safe_close,start,start, S2=meter_check"
+      },
+      {
+        "name": "路径A：O 户最终签收时 S1 与 S2 均在场，两人见证分别保留",
+        "ok": true,
+        "detail": "{\"confirmedSteps\":[\"start\",\"key_operation\",\"safe_close\",\"meter_check\"],\"present\":[\"S1\",\"S2\"],\"receiptNote\":\"resident signed receipt\",\"meterPerformer\":\"S2\",\"ownerAtClose\":\"S1\"}"
+      },
+      {
+        "name": "路径A：S1 待至收尾见证结束后才离开（离开记录随旧牌补传归档）",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径A：断网期间 S1 在原授权下记录的安全收尾被采纳（不中止收尾）",
+        "ok": true,
+        "detail": "{\"status\":\"verified\",\"mode\":\"snapshot_lagged_but_valid\",\"reasons\":[]}"
+      },
+      {
+        "name": "路径A：30 分时 S1 对 O 户判定为「可继续收尾」（普通断网不中止）",
+        "ok": true,
+        "detail": "[{\"grantId\":\"G-b5a99024d2a8\",\"scopeSteps\":[\"start\",\"key_operation\",\"safe_close\"],\"state\":\"active\",\"authorized\":true,\"badgeId\":\"badge-S1-old\",\"bindingGeneration\":1,\"badgeKeyStatus\":\"active\",\"qualChecks\":[{\"step\":\"start\",\"qualTrade\":null,\"ok\":true},{\"step\":\"key_operation\",\"qualTrade\":\"gas_repair\",\"ok\":true},{\"step\":\"safe_close\",\"qualTrade\":\"safe_close\",\"ok\":true}],\"signatureValid\":true}]"
+      },
+      {
+        "name": "路径A：路由决定前 S2 对 O 户没有任何有效授权上下文",
+        "ok": true,
+        "detail": "[{\"grantId\":\"G-e9efbae221d8\",\"scopeSteps\":[\"meter_check\"],\"state\":\"not_yet_valid\",\"authorized\":false,\"badgeId\":\"badge-S2\",\"bindingGeneration\":1,\"badgeKeyStatus\":\"active\",\"qualChecks\":[{\"step\":\"meter_check\",\"qualTrade\":\"meter_inspect\",\"ok\":true}],\"signatureValid\":true}]"
+      },
+      {
+        "name": "路径A：32 分时 S2 凭精确 meter_check 追加授权「可进入」O 户",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径A：P 户保持原预约 [30,31] 且无改约记录",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径A：P 户 30-31 由 S2 实际办理并由住户见证交付",
+        "ok": true,
+        "detail": "{}"
+      },
+      {
+        "name": "路径A：P 户 36 分备选时段到场只记为到场，不产生第二次服务",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径A：跨户探针与角色错配探针均被拒绝",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "allPassed": true,
+    "board": {
+      "at": 1796348280000,
+      "revision": 31,
+      "buckets": {
+        "entry_allowed": 0,
+        "wrapup_continuable": 0,
+        "evidence_pending": 0,
+        "delivered": 2,
+        "blocked": 0
+      },
+      "bucketLabels": {
+        "entry_allowed": "可进入",
+        "wrapup_continuable": "可继续收尾",
+        "evidence_pending": "待核证据",
+        "delivered": "已经交付",
+        "blocked": "无法办理"
+      },
+      "orders": [
+        {
+          "orderId": "O",
+          "title": "O 户燃气服务收尾（交接/保留两路径）",
+          "householdId": "HOUSE-O",
+          "residentId": "resident-O",
+          "bucket": "delivered",
+          "bucketLabel": "已经交付",
+          "ownerWorkerId": "S1",
+          "ownerLabel": "维修员 S1（O 户原负责人）",
+          "missingSteps": [],
+          "segmentCount": 5,
+          "pendingCount": 0,
+          "closedAt": 1796348280000,
+          "appointment": {
+            "start": 1796347440000,
+            "end": 1796348040000,
+            "status": "confirmed"
+          }
+        },
+        {
+          "orderId": "P",
+          "title": "P 户短时段入户检查",
+          "householdId": "HOUSE-P",
+          "residentId": "resident-P",
+          "bucket": "delivered",
+          "bucketLabel": "已经交付",
+          "ownerWorkerId": "S2",
+          "ownerLabel": "维修员 S2（同楼到场新人）",
+          "missingSteps": [],
+          "segmentCount": 2,
+          "pendingCount": 0,
+          "closedAt": 1796348280000,
+          "appointment": {
+            "start": 1796347800000,
+            "end": 1796347860000,
+            "status": "confirmed"
+          }
+        }
+      ],
+      "reviewQueue": [],
+      "workers": [
+        {
+          "workerId": "S1",
+          "label": "维修员 S1（O 户原负责人）",
+          "role": "worker",
+          "qualifications": [
+            {
+              "qualId": "Q-S1-REPAIR",
+              "tradeCode": "gas_repair",
+              "regionCode": "BLDG-7",
+              "validFrom": 1795741200000,
+              "validTo": 1798938000000,
+              "currentStatus": "active",
+              "holdsAt": true
+            },
+            {
+              "qualId": "Q-S1-CLOSE",
+              "tradeCode": "safe_close",
+              "regionCode": "BLDG-7",
+              "validFrom": 1795741200000,
+              "validTo": 1798938000000,
+              "currentStatus": "active",
+              "holdsAt": true
+            }
+          ],
+          "badges": [
+            {
+              "badgeId": "badge-S1-old",
+              "epoch": 1,
+              "keyId": "key-S1-old",
+              "status": "bound",
+              "keyStatus": "active",
+              "keyStateAtNow": "active",
+              "stateChanges": [
+                {
+                  "at": 1796346000000,
+                  "keyStatus": "active",
+                  "status": "bound",
+                  "reason": "bound"
+                }
+              ]
+            }
+          ],
+          "access": [
+            {
+              "orderId": "O",
+              "householdId": "HOUSE-O",
+              "bucket": "delivered",
+              "owner": true,
+              "canEnter": true,
+              "canContinueWrapup": false,
+              "grantChecks": [
+                {
+                  "grantId": "G-b5a99024d2a8",
+                  "scopeSteps": [
+                    "start",
+                    "key_operation",
+                    "safe_close"
+                  ],
+                  "state": "active",
+                  "authorized": true,
+                  "badgeId": "badge-S1-old",
+                  "bindingGeneration": 1,
+                  "badgeKeyStatus": "active",
+                  "qualChecks": [
+                    {
+                      "step": "start",
+                      "qualTrade": null,
+                      "ok": true
+                    },
+                    {
+                      "step": "key_operation",
+                      "qualTrade": "gas_repair",
+                      "ok": true
+                    },
+                    {
+                      "step": "safe_close",
+                      "qualTrade": "safe_close",
+                      "ok": true
+                    }
+                  ],
+                  "signatureValid": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "workerId": "S2",
+          "label": "维修员 S2（同楼到场新人）",
+          "role": "worker",
+          "qualifications": [
+            {
+              "qualId": "Q-S2-METER",
+              "tradeCode": "meter_inspect",
+              "regionCode": "BLDG-7",
+              "validFrom": 1795741200000,
+              "validTo": 1798938000000,
+              "currentStatus": "active",
+              "holdsAt": true
+            },
+            {
+              "qualId": "Q-S2-SHORT",
+              "tradeCode": "short_inspect",
+              "regionCode": "BLDG-7",
+              "validFrom": 1795741200000,
+              "validTo": 1798938000000,
+              "currentStatus": "active",
+              "holdsAt": true
+            },
+            {
+              "qualId": "Q-S2-CLOSE",
+              "tradeCode": "safe_close",
+              "regionCode": "BLDG-7",
+              "validFrom": 1795741200000,
+              "validTo": 1798938000000,
+              "currentStatus": "active",
+              "holdsAt": true
+            }
+          ],
+          "badges": [
+            {
+              "badgeId": "badge-S2",
+              "epoch": 1,
+              "keyId": "key-S2",
+              "status": "bound",
+              "keyStatus": "active",
+              "keyStateAtNow": "active",
+              "stateChanges": [
+                {
+                  "at": 1796346000000,
+                  "keyStatus": "active",
+                  "status": "bound",
+                  "reason": "bound"
+                }
+              ]
+            }
+          ],
+          "access": [
+            {
+              "orderId": "O",
+              "householdId": "HOUSE-O",
+              "bucket": "delivered",
+              "owner": false,
+              "canEnter": true,
+              "canContinueWrapup": false,
+              "grantChecks": [
+                {
+                  "grantId": "G-e9efbae221d8",
+                  "scopeSteps": [
+                    "meter_check"
+                  ],
+                  "state": "active",
+                  "authorized": true,
+                  "badgeId": "badge-S2",
+                  "bindingGeneration": 1,
+                  "badgeKeyStatus": "active",
+                  "qualChecks": [
+                    {
+                      "step": "meter_check",
+                      "qualTrade": "meter_inspect",
+                      "ok": true
+                    }
+                  ],
+                  "signatureValid": true
+                }
+              ]
+            },
+            {
+              "orderId": "P",
+              "householdId": "HOUSE-P",
+              "bucket": "delivered",
+              "owner": true,
+              "canEnter": true,
+              "canContinueWrapup": false,
+              "grantChecks": [
+                {
+                  "grantId": "G-44cb234d1932",
+                  "scopeSteps": [
+                    "short_inspection"
+                  ],
+                  "state": "active",
+                  "authorized": true,
+                  "badgeId": "badge-S2",
+                  "bindingGeneration": 1,
+                  "badgeKeyStatus": "active",
+                  "qualChecks": [
+                    {
+                      "step": "short_inspection",
+                      "qualTrade": "short_inspect",
+                      "ok": true
+                    }
+                  ],
+                  "signatureValid": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "badges": [
+        {
+          "badgeId": "badge-S1-old",
+          "workerId": "S1",
+          "epoch": 1,
+          "status": "bound",
+          "keyStatus": "active"
+        },
+        {
+          "badgeId": "badge-S2",
+          "workerId": "S2",
+          "epoch": 1,
+          "status": "bound",
+          "keyStatus": "active"
+        }
+      ]
+    },
+    "views": {
+      "O": {
+        "orderId": "O",
+        "title": "O 户燃气服务收尾（交接/保留两路径）",
+        "householdId": "HOUSE-O",
+        "householdAddress": "同楼 第一户 O",
+        "residentId": "resident-O",
+        "regionCode": "BLDG-7",
+        "requiredSteps": [
+          {
+            "qualTrade": null,
+            "label": "开始与身份范围核验",
+            "code": "start"
+          },
+          {
+            "qualTrade": "gas_repair",
+            "label": "关键维修操作",
+            "code": "key_operation"
+          },
+          {
+            "qualTrade": "safe_close",
+            "label": "安全收尾",
+            "code": "safe_close"
+          },
+          {
+            "qualTrade": "meter_inspect",
+            "label": "计量表具检查",
+            "code": "meter_check"
+          }
+        ],
+        "appointment": {
+          "start": 1796347440000,
+          "end": 1796348040000,
+          "status": "confirmed",
+          "current": true,
+          "history": []
+        },
+        "ownerWorkerId": "S1",
+        "ownerLabel": "维修员 S1（O 户原负责人）",
+        "bucket": "delivered",
+        "bucketLabel": "已经交付",
+        "sessionStartedAt": 1796347440000,
+        "closureReady": true,
+        "closedAt": 1796348280000,
+        "closure": {
+          "closureId": "CL-2ccb324d584b",
+          "orderId": "O",
+          "closedAt": 1796348280000,
+          "closedBy": "scheduler-desk",
+          "segmentCount": 5,
+          "segments": [
+            {
+              "stepCode": "start",
+              "stepLabel": "开始与身份范围核验",
+              "evidenceId": "EV-3209403c2d7e",
+              "messageId": "msg-s1-start-24",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-b5a99024d2a8",
+              "type": "visit_started",
+              "observedAt": 1796347450000,
+              "receivedAt": 1796347451000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-start",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "start",
+              "stepLabel": "开始与身份范围核验",
+              "evidenceId": "EV-074c938758a8",
+              "messageId": "msg-s1-late-start-28",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-b5a99024d2a8",
+              "type": "evidence_recorded",
+              "observedAt": 1796347710000,
+              "receivedAt": 1796348040000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-start",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "key_operation",
+              "stepLabel": "关键维修操作",
+              "evidenceId": "EV-da340dec7010",
+              "messageId": "msg-s1-keyop-baseline",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-b5a99024d2a8",
+              "type": "action_recorded",
+              "observedAt": 1796347100000,
+              "receivedAt": 1796347101000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-keyop",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "safe_close",
+              "stepLabel": "安全收尾",
+              "evidenceId": "EV-e248698f8faf",
+              "messageId": "msg-s1-safe-close-A",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-b5a99024d2a8",
+              "type": "action_recorded",
+              "observedAt": 1796347820000,
+              "receivedAt": 1796348040000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-close-A",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "meter_check",
+              "stepLabel": "计量表具检查",
+              "evidenceId": "EV-a6029a28693c",
+              "messageId": "msg-s2-meter-A",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-e9efbae221d8",
+              "type": "action_recorded",
+              "observedAt": 1796347985000,
+              "receivedAt": 1796347996000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-delivery-A",
+              "relayBadgeId": null,
+              "pendingReason": null
+            }
+          ],
+          "witnesses": [
+            {
+              "attestationId": "att-o-delivery-A",
+              "residentId": "resident-O",
+              "at": 1796347995000,
+              "result": "confirmed",
+              "payload": {
+                "confirmedSteps": [
+                  "start",
+                  "key_operation",
+                  "safe_close",
+                  "meter_check"
+                ],
+                "present": [
+                  "S1",
+                  "S2"
+                ],
+                "receiptNote": "resident signed receipt",
+                "meterPerformer": "S2",
+                "ownerAtClose": "S1"
+              }
+            }
+          ],
+          "handovers": [],
+          "grantIds": [
+            "G-b5a99024d2a8",
+            "G-e9efbae221d8"
+          ],
+          "evidenceIds": [
+            "EV-3209403c2d7e",
+            "EV-074c938758a8",
+            "EV-da340dec7010",
+            "EV-e248698f8faf",
+            "EV-a6029a28693c"
+          ]
+        },
+        "missingSteps": [],
+        "segments": [
+          {
+            "stepCode": "start",
+            "stepLabel": "开始与身份范围核验",
+            "evidenceId": "EV-3209403c2d7e",
+            "messageId": "msg-s1-start-24",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-b5a99024d2a8",
+            "type": "visit_started",
+            "observedAt": 1796347450000,
+            "receivedAt": 1796347451000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-start",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "start",
+            "stepLabel": "开始与身份范围核验",
+            "evidenceId": "EV-074c938758a8",
+            "messageId": "msg-s1-late-start-28",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-b5a99024d2a8",
+            "type": "evidence_recorded",
+            "observedAt": 1796347710000,
+            "receivedAt": 1796348040000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-start",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "key_operation",
+            "stepLabel": "关键维修操作",
+            "evidenceId": "EV-da340dec7010",
+            "messageId": "msg-s1-keyop-baseline",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-b5a99024d2a8",
+            "type": "action_recorded",
+            "observedAt": 1796347100000,
+            "receivedAt": 1796347101000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-keyop",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "safe_close",
+            "stepLabel": "安全收尾",
+            "evidenceId": "EV-e248698f8faf",
+            "messageId": "msg-s1-safe-close-A",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-b5a99024d2a8",
+            "type": "action_recorded",
+            "observedAt": 1796347820000,
+            "receivedAt": 1796348040000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-close-A",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "meter_check",
+            "stepLabel": "计量表具检查",
+            "evidenceId": "EV-a6029a28693c",
+            "messageId": "msg-s2-meter-A",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-e9efbae221d8",
+            "type": "action_recorded",
+            "observedAt": 1796347985000,
+            "receivedAt": 1796347996000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-delivery-A",
+            "relayBadgeId": null,
+            "pendingReason": null
+          }
+        ],
+        "leaves": [
+          {
+            "evidenceId": "EV-a0423be799fc",
+            "messageId": "msg-s1-leave-A",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-b5a99024d2a8",
+            "type": "visit_left",
+            "observedAt": 1796348020000,
+            "receivedAt": 1796348040000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": null,
+            "relayBadgeId": null,
+            "pendingReason": null
+          }
+        ],
+        "attestations": [
+          {
+            "attestationId": "att-o-keyop",
+            "at": 1796347090000,
+            "residentId": "resident-O",
+            "type": "step_confirm",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "grantId": "G-b5a99024d2a8",
+            "stepCode": "key_operation",
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "note": "演练世界基线：关键操作已完成并签收"
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "att-o-start",
+            "at": 1796347440000,
+            "residentId": "resident-O",
+            "type": "identity_scope_confirm",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "grantId": "G-b5a99024d2a8",
+            "stepCode": null,
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "scopeSteps": [
+                "start",
+                "key_operation",
+                "safe_close"
+              ],
+              "via": "badge_resident_confirm"
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "att-o-join",
+            "at": 1796347750000,
+            "residentId": "resident-O",
+            "type": "join_allow",
+            "workerId": "S2",
+            "badgeId": null,
+            "grantId": null,
+            "stepCode": null,
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "limitedToOrder": "O",
+              "note": "住户允许 S2 加入本户本次服务，不扩展到其他住户"
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "att-o-routing",
+            "at": 1796347760000,
+            "residentId": "resident-O",
+            "type": "routing_consent",
+            "workerId": null,
+            "badgeId": null,
+            "grantId": null,
+            "stepCode": null,
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "routes": [
+                "keep_original_S1",
+                "witnessed_handover_to_S2"
+              ]
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "att-o-close-A",
+            "at": 1796347810000,
+            "residentId": "resident-O",
+            "type": "step_confirm",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "grantId": "G-b5a99024d2a8",
+            "stepCode": "safe_close",
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "note": "住户现场确认安全收尾"
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "att-o-delivery-A",
+            "at": 1796347995000,
+            "residentId": "resident-O",
+            "type": "delivery_witness",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "grantId": "G-e9efbae221d8",
+            "stepCode": "meter_check",
+            "result": "confirmed",
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "confirmedSteps": [
+                "start",
+                "key_operation",
+                "safe_close",
+                "meter_check"
+              ],
+              "present": [
+                "S1",
+                "S2"
+              ],
+              "receiptNote": "resident signed receipt",
+              "meterPerformer": "S2",
+              "ownerAtClose": "S1"
+            },
+            "hasProof": true
+          }
+        ],
+        "deliveryWitnesses": [
+          {
+            "attestationId": "att-o-delivery-A",
+            "at": 1796347995000,
+            "residentId": "resident-O",
+            "type": "delivery_witness",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "grantId": "G-e9efbae221d8",
+            "stepCode": "meter_check",
+            "result": "confirmed",
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "confirmedSteps": [
+                "start",
+                "key_operation",
+                "safe_close",
+                "meter_check"
+              ],
+              "present": [
+                "S1",
+                "S2"
+              ],
+              "receiptNote": "resident signed receipt",
+              "meterPerformer": "S2",
+              "ownerAtClose": "S1"
+            },
+            "hasProof": true
+          }
+        ],
+        "handovers": [],
+        "grants": [
+          {
+            "grantId": "G-b5a99024d2a8",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "bindingGeneration": 1,
+            "keyId": "key-S1-old",
+            "scopeSteps": [
+              "start",
+              "key_operation",
+              "safe_close"
+            ],
+            "issuedAt": 1796346600000,
+            "validFrom": 1796346600000,
+            "expiresAt": 1796433000000,
+            "revision": 17,
+            "status": "active",
+            "stateAtQuery": "active",
+            "reason": "初始派单：O 户维修后收尾",
+            "signatureValid": true,
+            "transitions": [
+              {
+                "at": 1796346600000,
+                "status": "active",
+                "reason": "初始派单：O 户维修后收尾",
+                "revision": 17
+              }
+            ]
+          },
+          {
+            "grantId": "G-e9efbae221d8",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "bindingGeneration": 1,
+            "keyId": "key-S2",
+            "scopeSteps": [
+              "meter_check"
+            ],
+            "issuedAt": 1796347785000,
+            "validFrom": 1796347785000,
+            "expiresAt": 1796434185000,
+            "revision": 26,
+            "status": "active",
+            "stateAtQuery": "active",
+            "reason": "同楼现场专项计量检查：仅 S2 具备 meter_inspect；住户已允许加入并同意两路",
+            "signatureValid": true,
+            "transitions": [
+              {
+                "at": 1796347785000,
+                "status": "active",
+                "reason": "同楼现场专项计量检查：仅 S2 具备 meter_inspect；住户已允许加入并同意两路",
+                "revision": 26
+              }
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidenceId": "EV-da340dec7010",
+            "messageId": "msg-s1-keyop-baseline",
+            "envelopeId": "env-badge-S1-old-1",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 1,
+            "type": "action_recorded",
+            "stepCode": "key_operation",
+            "grantId": "G-b5a99024d2a8",
+            "observedAt": 1796347100000,
+            "receivedAt": 1796347101000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "attestationId": "att-o-keyop",
+              "baseline": true
+            }
+          },
+          {
+            "evidenceId": "EV-3209403c2d7e",
+            "messageId": "msg-s1-start-24",
+            "envelopeId": "env-badge-S1-old-2",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 2,
+            "type": "visit_started",
+            "stepCode": "start",
+            "grantId": "G-b5a99024d2a8",
+            "observedAt": 1796347450000,
+            "receivedAt": 1796347451000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "attestationId": "att-o-start"
+            }
+          },
+          {
+            "evidenceId": "EV-d8802a00ca51",
+            "messageId": "msg-s2-arrival-o-32",
+            "envelopeId": "env-badge-S2-6",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "sequence": 3,
+            "type": "arrival_recorded",
+            "stepCode": null,
+            "grantId": "G-e9efbae221d8",
+            "observedAt": 1796347930000,
+            "receivedAt": 1796347931000,
+            "snapshotRevision": 26,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "note": "S2 到达 O 户准备首次计量检查；到场本身不是授权"
+            }
+          },
+          {
+            "evidenceId": "EV-a6029a28693c",
+            "messageId": "msg-s2-meter-A",
+            "envelopeId": "env-badge-S2-7",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "sequence": 4,
+            "type": "action_recorded",
+            "stepCode": "meter_check",
+            "grantId": "G-e9efbae221d8",
+            "observedAt": 1796347985000,
+            "receivedAt": 1796347996000,
+            "snapshotRevision": 26,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "attestationId": "att-o-delivery-A"
+            }
+          },
+          {
+            "evidenceId": "EV-074c938758a8",
+            "messageId": "msg-s1-late-start-28",
+            "envelopeId": "env-badge-S1-old-10",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 3,
+            "type": "evidence_recorded",
+            "stepCode": "start",
+            "grantId": "G-b5a99024d2a8",
+            "observedAt": 1796347710000,
+            "receivedAt": 1796348040000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "offline_batch_reconnect",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "lateOldDeviceWitness": true,
+              "eligibleStep": "started",
+              "reportWorker": "S1"
+            }
+          },
+          {
+            "evidenceId": "EV-e248698f8faf",
+            "messageId": "msg-s1-safe-close-A",
+            "envelopeId": "env-badge-S1-old-3",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 4,
+            "type": "action_recorded",
+            "stepCode": "safe_close",
+            "grantId": "G-b5a99024d2a8",
+            "observedAt": 1796347820000,
+            "receivedAt": 1796348040000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "offline_batch_reconnect",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "attestationId": "att-o-close-A"
+            }
+          },
+          {
+            "evidenceId": "EV-a0423be799fc",
+            "messageId": "msg-s1-leave-A",
+            "envelopeId": "env-badge-S1-old-9",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 5,
+            "type": "visit_left",
+            "stepCode": null,
+            "grantId": "G-b5a99024d2a8",
+            "observedAt": 1796348020000,
+            "receivedAt": 1796348040000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "offline_batch_reconnect",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "note": "原维修员待至收尾见证结束后离开",
+              "witnessAttestationId": "att-o-delivery-A"
+            }
+          },
+          {
+            "evidenceId": "EV-dd5273a19e00",
+            "messageId": "msg-probe-actor-mismatch",
+            "envelopeId": "env-badge-S1-old-12",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 91,
+            "type": "action_recorded",
+            "stepCode": "meter_check",
+            "grantId": "G-e9efbae221d8",
+            "observedAt": 1796348108000,
+            "receivedAt": 1796348109000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "rejected",
+            "status": "rejected",
+            "reasons": [
+              "qualification_not_held_at_observed_time",
+              "resident_confirmation_missing",
+              "grant_actor_mismatch"
+            ],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "probe": true
+            }
+          }
+        ],
+        "pendingEvidence": [],
+        "rejectedEvidence": [
+          {
+            "evidenceId": "EV-dd5273a19e00",
+            "messageId": "msg-probe-actor-mismatch",
+            "envelopeId": "env-badge-S1-old-12",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 91,
+            "type": "action_recorded",
+            "stepCode": "meter_check",
+            "grantId": "G-e9efbae221d8",
+            "observedAt": 1796348108000,
+            "receivedAt": 1796348109000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "rejected",
+            "status": "rejected",
+            "reasons": [
+              "qualification_not_held_at_observed_time",
+              "resident_confirmation_missing",
+              "grant_actor_mismatch"
+            ],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "probe": true
+            }
+          }
+        ],
+        "presence": [
+          {
+            "proposalId": "PP-7436d3dce48b",
+            "at": 1796347680000,
+            "orderId": "O",
+            "toWorkerId": "S2",
+            "reason": "redispatch-proposed",
+            "status": "proposed"
+          },
+          {
+            "presenceId": "FS-b14196015095",
+            "at": 1796347755000,
+            "orderId": "O",
+            "key": "safe_close_state",
+            "value": "unknown",
+            "kind": "field_state"
+          },
+          {
+            "presenceId": "PR-ebe9868acdb3",
+            "at": 1796347800000,
+            "workerId": null,
+            "residentId": "resident-O",
+            "orderId": "O",
+            "location": "",
+            "kind": "resident_available",
+            "detail": {}
+          },
+          {
+            "presenceId": "PR-cba65b095fbc",
+            "at": 1796347920000,
+            "workerId": "S2",
+            "residentId": null,
+            "orderId": "O",
+            "location": "BLDG-7",
+            "kind": "worker_arrival_meter",
+            "detail": {}
+          }
+        ],
+        "offers": [],
+        "timeline": [
+          {
+            "seq": 15,
+            "revision": 15,
+            "at": 1796346000000,
+            "type": "order_created",
+            "ref": "O"
+          },
+          {
+            "seq": 34,
+            "revision": 25,
+            "at": 1796347780000,
+            "type": "continue_confirmed",
+            "ref": "O",
+            "workerId": "S1",
+            "actorId": "scheduler-desk",
+            "note": "分支A：原维修员 S1 负责到底"
+          },
+          {
+            "seq": 53,
+            "revision": 30,
+            "at": 1796348280000,
+            "type": "order_closed",
+            "ref": "O",
+            "actorId": "scheduler-desk",
+            "segmentCount": 5,
+            "witnessCount": 1
+          }
+        ]
+      },
+      "P": {
+        "orderId": "P",
+        "title": "P 户短时段入户检查",
+        "householdId": "HOUSE-P",
+        "householdAddress": "同楼 第二户 P",
+        "residentId": "resident-P",
+        "regionCode": "BLDG-7",
+        "requiredSteps": [
+          {
+            "qualTrade": "short_inspect",
+            "label": "短时入户检查",
+            "code": "short_inspection"
+          }
+        ],
+        "appointment": {
+          "start": 1796347800000,
+          "end": 1796347860000,
+          "status": "confirmed",
+          "current": true,
+          "history": []
+        },
+        "ownerWorkerId": "S2",
+        "ownerLabel": "维修员 S2（同楼到场新人）",
+        "bucket": "delivered",
+        "bucketLabel": "已经交付",
+        "sessionStartedAt": 1796347680000,
+        "closureReady": true,
+        "closedAt": 1796348280000,
+        "closure": {
+          "closureId": "CL-4e66ee547606",
+          "orderId": "P",
+          "closedAt": 1796348280000,
+          "closedBy": "scheduler-desk",
+          "segmentCount": 2,
+          "segments": [
+            {
+              "stepCode": "short_inspection",
+              "stepLabel": "短时入户检查",
+              "evidenceId": "EV-f0b55447dd20",
+              "messageId": "msg-s2-p-start-A",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-44cb234d1932",
+              "type": "visit_started",
+              "observedAt": 1796347820000,
+              "receivedAt": 1796347821000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-p-start",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "short_inspection",
+              "stepLabel": "短时入户检查",
+              "evidenceId": "EV-eb9e574ca2c2",
+              "messageId": "msg-s2-p-inspect-A",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-44cb234d1932",
+              "type": "action_recorded",
+              "observedAt": 1796347865000,
+              "receivedAt": 1796347872000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-p-delivery-A",
+              "relayBadgeId": null,
+              "pendingReason": null
+            }
+          ],
+          "witnesses": [
+            {
+              "attestationId": "att-p-delivery-A",
+              "residentId": "resident-P",
+              "at": 1796347870000,
+              "result": "confirmed",
+              "payload": {
+                "confirmedSteps": [
+                  "short_inspection"
+                ],
+                "signed": "resident signs visit"
+              }
+            }
+          ],
+          "handovers": [],
+          "grantIds": [
+            "G-44cb234d1932"
+          ],
+          "evidenceIds": [
+            "EV-f0b55447dd20",
+            "EV-eb9e574ca2c2"
+          ]
+        },
+        "missingSteps": [],
+        "segments": [
+          {
+            "stepCode": "short_inspection",
+            "stepLabel": "短时入户检查",
+            "evidenceId": "EV-f0b55447dd20",
+            "messageId": "msg-s2-p-start-A",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-44cb234d1932",
+            "type": "visit_started",
+            "observedAt": 1796347820000,
+            "receivedAt": 1796347821000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-p-start",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "short_inspection",
+            "stepLabel": "短时入户检查",
+            "evidenceId": "EV-eb9e574ca2c2",
+            "messageId": "msg-s2-p-inspect-A",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-44cb234d1932",
+            "type": "action_recorded",
+            "observedAt": 1796347865000,
+            "receivedAt": 1796347872000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-p-delivery-A",
+            "relayBadgeId": null,
+            "pendingReason": null
+          }
+        ],
+        "leaves": [],
+        "attestations": [
+          {
+            "attestationId": "att-p-start",
+            "at": 1796347680000,
+            "residentId": "resident-P",
+            "type": "identity_scope_confirm",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "grantId": null,
+            "stepCode": "short_inspection",
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "confirmedWindowMinutes": [
+                30,
+                31
+              ],
+              "note": "同楼另一户已确认新人短时段上门检查"
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "att-p-delivery-A",
+            "at": 1796347870000,
+            "residentId": "resident-P",
+            "type": "delivery_witness",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "grantId": "G-44cb234d1932",
+            "stepCode": "short_inspection",
+            "result": "confirmed",
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "confirmedSteps": [
+                "short_inspection"
+              ],
+              "signed": "resident signs visit"
+            },
+            "hasProof": true
+          }
+        ],
+        "deliveryWitnesses": [
+          {
+            "attestationId": "att-p-delivery-A",
+            "at": 1796347870000,
+            "residentId": "resident-P",
+            "type": "delivery_witness",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "grantId": "G-44cb234d1932",
+            "stepCode": "short_inspection",
+            "result": "confirmed",
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "confirmedSteps": [
+                "short_inspection"
+              ],
+              "signed": "resident signs visit"
+            },
+            "hasProof": true
+          }
+        ],
+        "handovers": [],
+        "grants": [
+          {
+            "grantId": "G-44cb234d1932",
+            "orderId": "P",
+            "householdId": "HOUSE-P",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "bindingGeneration": 1,
+            "keyId": "key-S2",
+            "scopeSteps": [
+              "short_inspection"
+            ],
+            "issuedAt": 1796347690000,
+            "validFrom": 1796347690000,
+            "expiresAt": 1796434090000,
+            "revision": 21,
+            "status": "active",
+            "stateAtQuery": "active",
+            "reason": "已确认的短时段上门检查（仅 S2 具备 short_inspect 资质）",
+            "signatureValid": true,
+            "transitions": [
+              {
+                "at": 1796347690000,
+                "status": "active",
+                "reason": "已确认的短时段上门检查（仅 S2 具备 short_inspect 资质）",
+                "revision": 21
+              }
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidenceId": "EV-f0b55447dd20",
+            "messageId": "msg-s2-p-start-A",
+            "envelopeId": "env-badge-S2-4",
+            "orderId": "P",
+            "householdId": "HOUSE-P",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "sequence": 1,
+            "type": "visit_started",
+            "stepCode": "short_inspection",
+            "grantId": "G-44cb234d1932",
+            "observedAt": 1796347820000,
+            "receivedAt": 1796347821000,
+            "snapshotRevision": 26,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "note": "新人按确认时段开始 P 户短检"
+            }
+          },
+          {
+            "evidenceId": "EV-eb9e574ca2c2",
+            "messageId": "msg-s2-p-inspect-A",
+            "envelopeId": "env-badge-S2-5",
+            "orderId": "P",
+            "householdId": "HOUSE-P",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "sequence": 2,
+            "type": "action_recorded",
+            "stepCode": "short_inspection",
+            "grantId": "G-44cb234d1932",
+            "observedAt": 1796347865000,
+            "receivedAt": 1796347872000,
+            "snapshotRevision": 26,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "attestationId": "att-p-delivery-A"
+            }
+          }
+        ],
+        "pendingEvidence": [],
+        "rejectedEvidence": [],
+        "presence": [
+          {
+            "presenceId": "PR-e6ff6e72ef07",
+            "at": 1796347805000,
+            "workerId": null,
+            "residentId": "resident-P",
+            "orderId": "P",
+            "location": "",
+            "kind": "resident_arrival",
+            "detail": {
+              "note": "P 户在原确认时段到场"
+            }
+          },
+          {
+            "presenceId": "PR-b82179951b51",
+            "at": 1796348160000,
+            "workerId": null,
+            "residentId": "resident-P",
+            "orderId": "P",
+            "location": "",
+            "kind": "resident_arrival_for_offered_window",
+            "detail": {
+              "note": "备选/后续时段到场；若工单已交付不得重开"
+            }
+          }
+        ],
+        "offers": [
+          {
+            "offerId": "OFR-3b1a6b233554",
+            "orderId": "P",
+            "windows": [
+              [
+                1796348160000,
+                1796348280000
+              ]
+            ],
+            "status": "offered",
+            "offeredAt": 1796347770000,
+            "offeredBy": "S2",
+            "note": "调度/工牌给出的备选时段；住户未签署前原承诺不变",
+            "signedAt": null,
+            "chosenWindow": null,
+            "residentId": "resident-P"
+          }
+        ],
+        "timeline": [
+          {
+            "seq": 16,
+            "revision": 16,
+            "at": 1796346000000,
+            "type": "order_created",
+            "ref": "P"
+          },
+          {
+            "seq": 55,
+            "revision": 31,
+            "at": 1796348280000,
+            "type": "order_closed",
+            "ref": "P",
+            "actorId": "scheduler-desk",
+            "segmentCount": 2,
+            "witnessCount": 1
+          }
+        ]
+      }
+    },
+    "closures": {
+      "O": {
+        "closureId": "CL-2ccb324d584b",
+        "orderId": "O",
+        "closedAt": 1796348280000,
+        "closedBy": "scheduler-desk",
+        "segments": [
+          {
+            "stepCode": "start",
+            "stepLabel": "开始与身份范围核验",
+            "evidenceId": "EV-3209403c2d7e",
+            "messageId": "msg-s1-start-24",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-b5a99024d2a8",
+            "type": "visit_started",
+            "observedAt": 1796347450000,
+            "receivedAt": 1796347451000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-start",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "start",
+            "stepLabel": "开始与身份范围核验",
+            "evidenceId": "EV-074c938758a8",
+            "messageId": "msg-s1-late-start-28",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-b5a99024d2a8",
+            "type": "evidence_recorded",
+            "observedAt": 1796347710000,
+            "receivedAt": 1796348040000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-start",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "key_operation",
+            "stepLabel": "关键维修操作",
+            "evidenceId": "EV-da340dec7010",
+            "messageId": "msg-s1-keyop-baseline",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-b5a99024d2a8",
+            "type": "action_recorded",
+            "observedAt": 1796347100000,
+            "receivedAt": 1796347101000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-keyop",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "safe_close",
+            "stepLabel": "安全收尾",
+            "evidenceId": "EV-e248698f8faf",
+            "messageId": "msg-s1-safe-close-A",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-b5a99024d2a8",
+            "type": "action_recorded",
+            "observedAt": 1796347820000,
+            "receivedAt": 1796348040000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-close-A",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "meter_check",
+            "stepLabel": "计量表具检查",
+            "evidenceId": "EV-a6029a28693c",
+            "messageId": "msg-s2-meter-A",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-e9efbae221d8",
+            "type": "action_recorded",
+            "observedAt": 1796347985000,
+            "receivedAt": 1796347996000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-delivery-A",
+            "relayBadgeId": null,
+            "pendingReason": null
+          }
+        ],
+        "witnesses": [
+          {
+            "attestationId": "att-o-delivery-A",
+            "residentId": "resident-O",
+            "at": 1796347995000,
+            "result": "confirmed",
+            "payload": {
+              "confirmedSteps": [
+                "start",
+                "key_operation",
+                "safe_close",
+                "meter_check"
+              ],
+              "present": [
+                "S1",
+                "S2"
+              ],
+              "receiptNote": "resident signed receipt",
+              "meterPerformer": "S2",
+              "ownerAtClose": "S1"
+            }
+          }
+        ],
+        "handovers": [],
+        "grantIds": [
+          "G-b5a99024d2a8",
+          "G-e9efbae221d8"
+        ],
+        "evidenceIds": [
+          "EV-3209403c2d7e",
+          "EV-074c938758a8",
+          "EV-da340dec7010",
+          "EV-e248698f8faf",
+          "EV-a6029a28693c"
+        ]
+      },
+      "P": {
+        "closureId": "CL-4e66ee547606",
+        "orderId": "P",
+        "closedAt": 1796348280000,
+        "closedBy": "scheduler-desk",
+        "segments": [
+          {
+            "stepCode": "short_inspection",
+            "stepLabel": "短时入户检查",
+            "evidenceId": "EV-f0b55447dd20",
+            "messageId": "msg-s2-p-start-A",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-44cb234d1932",
+            "type": "visit_started",
+            "observedAt": 1796347820000,
+            "receivedAt": 1796347821000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-p-start",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "short_inspection",
+            "stepLabel": "短时入户检查",
+            "evidenceId": "EV-eb9e574ca2c2",
+            "messageId": "msg-s2-p-inspect-A",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-44cb234d1932",
+            "type": "action_recorded",
+            "observedAt": 1796347865000,
+            "receivedAt": 1796347872000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-p-delivery-A",
+            "relayBadgeId": null,
+            "pendingReason": null
+          }
+        ],
+        "witnesses": [
+          {
+            "attestationId": "att-p-delivery-A",
+            "residentId": "resident-P",
+            "at": 1796347870000,
+            "result": "confirmed",
+            "payload": {
+              "confirmedSteps": [
+                "short_inspection"
+              ],
+              "signed": "resident signs visit"
+            }
+          }
+        ],
+        "handovers": [],
+        "grantIds": [
+          "G-44cb234d1932"
+        ],
+        "evidenceIds": [
+          "EV-f0b55447dd20",
+          "EV-eb9e574ca2c2"
+        ]
+      }
+    },
+    "refs": {
+      "branchKey": "A",
+      "gO": {
+        "grantId": "G-b5a99024d2a8",
+        "orderId": "O",
+        "householdId": "HOUSE-O",
+        "workerId": "S1",
+        "badgeId": "badge-S1-old",
+        "bindingGeneration": 1,
+        "keyId": "key-S1-old",
+        "scopeSteps": [
+          "start",
+          "key_operation",
+          "safe_close"
+        ],
+        "issuedAt": 1796346600000,
+        "validFrom": 1796346600000,
+        "expiresAt": 1796433000000,
+        "revision": 17,
+        "status": "active",
+        "reason": "初始派单：O 户维修后收尾",
+        "transitions": [
+          {
+            "at": 1796346600000,
+            "status": "active",
+            "reason": "初始派单：O 户维修后收尾",
+            "revision": 17
+          }
+        ],
+        "signature": "YfI7g1RXHktJFq-RReNrCCXQAKwTOCNIGl_tipo_7h0NsKFoB2R8I3ENgVAq7DqBvWorKvseKUsL-3Apq0cyDw"
+      },
+      "keyOpResult": {
+        "messageId": "msg-s1-keyop-baseline",
+        "evidenceId": "EV-da340dec7010",
+        "status": "verified",
+        "verdict": "verified",
+        "reasons": [],
+        "duplicate": false
+      },
+      "attOStart": {
+        "attestationId": "att-o-start",
+        "at": 1796347440000,
+        "residentId": "resident-O",
+        "orderId": "O",
+        "type": "identity_scope_confirm",
+        "workerId": "S1",
+        "badgeId": "badge-S1-old",
+        "grantId": "G-b5a99024d2a8",
+        "stepCode": null,
+        "result": null,
+        "payload": {
+          "scopeSteps": [
+            "start",
+            "key_operation",
+            "safe_close"
+          ],
+          "via": "badge_resident_confirm"
+        },
+        "proof": "mMJG8nrrUEjnJ1RZwABHm0HKUt28qy5F1yyCNYax9VeQefpdPh5fDqul9iUxGmTpgnQDxBqfoTy-pmbxbXeYAg",
+        "actorId": null,
+        "status": "active",
+        "withdrawnAt": null
+      },
+      "startResult": {
+        "messageId": "msg-s1-start-24",
+        "evidenceId": "EV-3209403c2d7e",
+        "status": "verified",
+        "verdict": "verified",
+        "reasons": [],
+        "duplicate": false
+      },
+      "proposal": {
+        "proposalId": "PP-7436d3dce48b",
+        "at": 1796347680000,
+        "orderId": "O",
+        "toWorkerId": "S2",
+        "reason": "redispatch-proposed",
+        "status": "proposed"
+      },
+      "attPStart": {
+        "attestationId": "att-p-start",
+        "at": 1796347680000,
+        "residentId": "resident-P",
+        "orderId": "P",
+        "type": "identity_scope_confirm",
+        "workerId": "S2",
+        "badgeId": "badge-S2",
+        "grantId": null,
+        "stepCode": "short_inspection",
+        "result": null,
+        "payload": {
+          "confirmedWindowMinutes": [
+            30,
+            31
+          ],
+          "note": "同楼另一户已确认新人短时段上门检查"
+        },
+        "proof": "f_DJziaQr5nhuhPpDSBDVfZaYYXvrmFapwnTfv5Igaf0z9dKItW1njsmbcDFN1R02GCJWF5DmHUReRuBN2YbCQ",
+        "actorId": null,
+        "status": "active",
+        "withdrawnAt": null
+      },
+      "gP": {
+        "grantId": "G-44cb234d1932",
+        "orderId": "P",
+        "householdId": "HOUSE-P",
+        "workerId": "S2",
+        "badgeId": "badge-S2",
+        "bindingGeneration": 1,
+        "keyId": "key-S2",
+        "scopeSteps": [
+          "short_inspection"
+        ],
+        "issuedAt": 1796347690000,
+        "validFrom": 1796347690000,
+        "expiresAt": 1796434090000,
+        "revision": 21,
+        "status": "active",
+        "reason": "已确认的短时段上门检查（仅 S2 具备 short_inspect 资质）",
+        "transitions": [
+          {
+            "at": 1796347690000,
+            "status": "active",
+            "reason": "已确认的短时段上门检查（仅 S2 具备 short_inspect 资质）",
+            "revision": 21
+          }
+        ],
+        "signature": "AVOkC-A2HIsNa8DA3XQSCJcuFYZxtBN3_Lha_bNTHNVVX14ui7jgxYVVttFT6vzgSyF3R-Gwl5iUmqoRyXCmAQ"
+      },
+      "presenceAtDoor": {
+        "presenceId": "PR-f291ab496af9",
+        "at": 1796347745000,
+        "workerId": "S2",
+        "residentId": null,
+        "orderId": null,
+        "location": "BLDG-7",
+        "kind": "person_at_door",
+        "detail": {}
+      },
+      "attOJoin": {
+        "attestationId": "att-o-join",
+        "at": 1796347750000,
+        "residentId": "resident-O",
+        "orderId": "O",
+        "type": "join_allow",
+        "workerId": "S2",
+        "badgeId": null,
+        "grantId": null,
+        "stepCode": null,
+        "result": null,
+        "payload": {
+          "limitedToOrder": "O",
+          "note": "住户允许 S2 加入本户本次服务，不扩展到其他住户"
+        },
+        "proof": "tXbch3gjRuPZaubzTDA_RoROmeTkcqHUAx-vICwSLvPxqtjz_Jm5cFi8RnDawq8Tdej58uiIFms_9Jve29jQCQ",
+        "actorId": null,
+        "status": "active",
+        "withdrawnAt": null
+      },
+      "attRouting": {
+        "attestationId": "att-o-routing",
+        "at": 1796347760000,
+        "residentId": "resident-O",
+        "orderId": "O",
+        "type": "routing_consent",
+        "workerId": null,
+        "badgeId": null,
+        "grantId": null,
+        "stepCode": null,
+        "result": null,
+        "payload": {
+          "routes": [
+            "keep_original_S1",
+            "witnessed_handover_to_S2"
+          ]
+        },
+        "proof": "WAWEjn0O7nxZcd7tI7VvXFvREKbBcn84AxC9OP27R63uMjWOTVdK8uv-6yYnCH4P_TiC_YJffCXnw5PDaUtEBQ",
+        "actorId": null,
+        "status": "active",
+        "withdrawnAt": null
+      },
+      "qualAt29": {
+        "S1_gas_repair": true,
+        "S1_safe_close": true,
+        "S2_safe_close": true,
+        "S2_meter_inspect": true,
+        "S2_short_inspect": true,
+        "S1_meter_inspect": false
+      },
+      "offerP": {
+        "offerId": "OFR-3b1a6b233554",
+        "orderId": "P",
+        "windows": [
+          [
+            1796348160000,
+            1796348280000
+          ]
+        ],
+        "status": "offered",
+        "offeredAt": 1796347770000,
+        "offeredBy": "S2",
+        "note": "调度/工牌给出的备选时段；住户未签署前原承诺不变",
+        "signedAt": null,
+        "chosenWindow": null,
+        "residentId": "resident-P"
+      },
+      "gO2": {
+        "grantId": "G-e9efbae221d8",
+        "orderId": "O",
+        "householdId": "HOUSE-O",
+        "workerId": "S2",
+        "badgeId": "badge-S2",
+        "bindingGeneration": 1,
+        "keyId": "key-S2",
+        "scopeSteps": [
+          "meter_check"
+        ],
+        "issuedAt": 1796347785000,
+        "validFrom": 1796347785000,
+        "expiresAt": 1796434185000,
+        "revision": 26,
+        "status": "active",
+        "reason": "同楼现场专项计量检查：仅 S2 具备 meter_inspect；住户已允许加入并同意两路",
+        "transitions": [
+          {
+            "at": 1796347785000,
+            "status": "active",
+            "reason": "同楼现场专项计量检查：仅 S2 具备 meter_inspect；住户已允许加入并同意两路",
+            "revision": 26
+          }
+        ],
+        "signature": "h58vtnfX8XZeVy-9WQJP2cXV7is-RmV1mwh3s4KsaQOP0k05uZQFsxlpGatX8fnB0fmw_y1ymlQbaa0APO9yDA"
+      },
+      "pArrival30": {
+        "presenceId": "PR-e6ff6e72ef07",
+        "at": 1796347805000,
+        "workerId": null,
+        "residentId": "resident-P",
+        "orderId": "P",
+        "location": "",
+        "kind": "resident_arrival",
+        "detail": {
+          "note": "P 户在原确认时段到场"
+        }
+      },
+      "safeCloseEnvA": {
+        "envelopeId": "env-badge-S1-old-3",
+        "messageId": "msg-s1-safe-close-A",
+        "deviceId": "badge-S1-old",
+        "keyId": "key-S1-old",
+        "deviceEpoch": 1,
+        "sequence": 4,
+        "observedAt": 1796347820000,
+        "badgeSnapshotRevision": 17,
+        "grantId": "G-b5a99024d2a8",
+        "type": "action_recorded",
+        "stepCode": "safe_close",
+        "orderId": "O",
+        "householdId": "HOUSE-O",
+        "payload": {
+          "attestationId": "att-o-close-A"
+        },
+        "signature": "BjsbV-QnEBClvRITSdPXbeHU1SfqbS1JZaUF5GWs7GRsmkgSVFgOfK54mAGPXhK7Tl9le0j1VyR8Gm3Ir01ICg"
+      },
+      "pStartResult": {
+        "messageId": "msg-s2-p-start-A",
+        "evidenceId": "EV-f0b55447dd20",
+        "status": "verified",
+        "verdict": "verified",
+        "reasons": [],
+        "duplicate": false
+      },
+      "pInspectResult": {
+        "messageId": "msg-s2-p-inspect-A",
+        "evidenceId": "EV-eb9e574ca2c2",
+        "status": "verified",
+        "verdict": "verified",
+        "reasons": [],
+        "duplicate": false
+      },
+      "pWitness": {
+        "attestationId": "att-p-delivery-A",
+        "at": 1796347870000,
+        "residentId": "resident-P",
+        "orderId": "P",
+        "type": "delivery_witness",
+        "workerId": "S2",
+        "badgeId": "badge-S2",
+        "grantId": "G-44cb234d1932",
+        "stepCode": "short_inspection",
+        "result": "confirmed",
+        "payload": {
+          "confirmedSteps": [
+            "short_inspection"
+          ],
+          "signed": "resident signs visit"
+        },
+        "proof": "SpKyeVt0XWIVe0nQCSTSP26Qnh5RG1Kn-ZvsgTDiCbkCGX2cvksxBEcgM_FldeIb5-ITT23wbgz-fiU4Q4Z2AQ",
+        "actorId": null,
+        "status": "active",
+        "withdrawnAt": null
+      },
+      "meterResult": {
+        "messageId": "msg-s2-meter-A",
+        "evidenceId": "EV-a6029a28693c",
+        "status": "verified",
+        "verdict": "verified",
+        "reasons": [],
+        "duplicate": false
+      },
+      "meterDuplicate": {
+        "messageId": "msg-s2-meter-A",
+        "status": "duplicate",
+        "evidenceId": "EV-a6029a28693c",
+        "deduped": true
+      },
+      "oWitness": {
+        "attestationId": "att-o-delivery-A",
+        "at": 1796347995000,
+        "residentId": "resident-O",
+        "orderId": "O",
+        "type": "delivery_witness",
+        "workerId": "S2",
+        "badgeId": "badge-S2",
+        "grantId": "G-e9efbae221d8",
+        "stepCode": "meter_check",
+        "result": "confirmed",
+        "payload": {
+          "confirmedSteps": [
+            "start",
+            "key_operation",
+            "safe_close",
+            "meter_check"
+          ],
+          "present": [
+            "S1",
+            "S2"
+          ],
+          "receiptNote": "resident signed receipt",
+          "meterPerformer": "S2",
+          "ownerAtClose": "S1"
+        },
+        "proof": "TTFrjQ6yhrk07FtgllP7r8ppf2eTWyhbzZaOyRlcf5E6muQuaDOcILt2q3BwQ4hQ8v9GsTwl0ldZd_IRivmuAg",
+        "actorId": null,
+        "status": "active",
+        "withdrawnAt": null
+      },
+      "leaveEnvA": {
+        "envelopeId": "env-badge-S1-old-9",
+        "messageId": "msg-s1-leave-A",
+        "deviceId": "badge-S1-old",
+        "keyId": "key-S1-old",
+        "deviceEpoch": 1,
+        "sequence": 5,
+        "observedAt": 1796348020000,
+        "badgeSnapshotRevision": 17,
+        "grantId": "G-b5a99024d2a8",
+        "type": "visit_left",
+        "stepCode": null,
+        "orderId": "O",
+        "householdId": "HOUSE-O",
+        "payload": {
+          "note": "原维修员待至收尾见证结束后离开",
+          "witnessAttestationId": "att-o-delivery-A"
+        },
+        "signature": "JnbCJYDSPSJo1yV1Baj-6BPOvOaI_FEhaICCRhhUPYKWyNo4lfj9hXq0_ivcVnXc6XPliWAJg4fjIvxdbEG-Cw"
+      },
+      "lateFlush": [
+        {
+          "messageId": "msg-s1-late-start-28",
+          "evidenceId": "EV-074c938758a8",
+          "status": "verified",
+          "verdict": "verified",
+          "reasons": [],
+          "duplicate": false
+        },
+        {
+          "messageId": "msg-s1-safe-close-A",
+          "evidenceId": "EV-e248698f8faf",
+          "status": "verified",
+          "verdict": "verified",
+          "reasons": [],
+          "duplicate": false
+        },
+        {
+          "messageId": "msg-s1-leave-A",
+          "evidenceId": "EV-a0423be799fc",
+          "status": "verified",
+          "verdict": "verified",
+          "reasons": [],
+          "duplicate": false
+        }
+      ],
+      "pArrival36": {
+        "presenceId": "PR-b82179951b51",
+        "at": 1796348160000,
+        "workerId": null,
+        "residentId": "resident-P",
+        "orderId": "P",
+        "location": "",
+        "kind": "resident_arrival_for_offered_window",
+        "detail": {
+          "note": "备选/后续时段到场；若工单已交付不得重开"
+        }
+      },
+      "probeCross": {
+        "messageId": "msg-probe-cross-household",
+        "evidenceId": "EV-1499c59ef756",
+        "status": "rejected",
+        "verdict": "rejected",
+        "reasons": [
+          "resident_confirmation_missing",
+          "scope_order_mismatch"
+        ],
+        "duplicate": false
+      },
+      "probeActor": {
+        "messageId": "msg-probe-actor-mismatch",
+        "evidenceId": "EV-dd5273a19e00",
+        "status": "rejected",
+        "verdict": "rejected",
+        "reasons": [
+          "qualification_not_held_at_observed_time",
+          "resident_confirmation_missing",
+          "grant_actor_mismatch"
+        ],
+        "duplicate": false
+      },
+      "closures": {
+        "O": {
+          "closureId": "CL-2ccb324d584b",
+          "orderId": "O",
+          "closedAt": 1796348280000,
+          "closedBy": "scheduler-desk",
+          "segments": [
+            {
+              "stepCode": "start",
+              "stepLabel": "开始与身份范围核验",
+              "evidenceId": "EV-3209403c2d7e",
+              "messageId": "msg-s1-start-24",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-b5a99024d2a8",
+              "type": "visit_started",
+              "observedAt": 1796347450000,
+              "receivedAt": 1796347451000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-start",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "start",
+              "stepLabel": "开始与身份范围核验",
+              "evidenceId": "EV-074c938758a8",
+              "messageId": "msg-s1-late-start-28",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-b5a99024d2a8",
+              "type": "evidence_recorded",
+              "observedAt": 1796347710000,
+              "receivedAt": 1796348040000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-start",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "key_operation",
+              "stepLabel": "关键维修操作",
+              "evidenceId": "EV-da340dec7010",
+              "messageId": "msg-s1-keyop-baseline",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-b5a99024d2a8",
+              "type": "action_recorded",
+              "observedAt": 1796347100000,
+              "receivedAt": 1796347101000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-keyop",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "safe_close",
+              "stepLabel": "安全收尾",
+              "evidenceId": "EV-e248698f8faf",
+              "messageId": "msg-s1-safe-close-A",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-b5a99024d2a8",
+              "type": "action_recorded",
+              "observedAt": 1796347820000,
+              "receivedAt": 1796348040000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-close-A",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "meter_check",
+              "stepLabel": "计量表具检查",
+              "evidenceId": "EV-a6029a28693c",
+              "messageId": "msg-s2-meter-A",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-e9efbae221d8",
+              "type": "action_recorded",
+              "observedAt": 1796347985000,
+              "receivedAt": 1796347996000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-delivery-A",
+              "relayBadgeId": null,
+              "pendingReason": null
+            }
+          ],
+          "witnesses": [
+            {
+              "attestationId": "att-o-delivery-A",
+              "residentId": "resident-O",
+              "at": 1796347995000,
+              "result": "confirmed",
+              "payload": {
+                "confirmedSteps": [
+                  "start",
+                  "key_operation",
+                  "safe_close",
+                  "meter_check"
+                ],
+                "present": [
+                  "S1",
+                  "S2"
+                ],
+                "receiptNote": "resident signed receipt",
+                "meterPerformer": "S2",
+                "ownerAtClose": "S1"
+              }
+            }
+          ],
+          "handovers": [],
+          "grantIds": [
+            "G-b5a99024d2a8",
+            "G-e9efbae221d8"
+          ],
+          "evidenceIds": [
+            "EV-3209403c2d7e",
+            "EV-074c938758a8",
+            "EV-da340dec7010",
+            "EV-e248698f8faf",
+            "EV-a6029a28693c"
+          ]
+        },
+        "P": {
+          "closureId": "CL-4e66ee547606",
+          "orderId": "P",
+          "closedAt": 1796348280000,
+          "closedBy": "scheduler-desk",
+          "segments": [
+            {
+              "stepCode": "short_inspection",
+              "stepLabel": "短时入户检查",
+              "evidenceId": "EV-f0b55447dd20",
+              "messageId": "msg-s2-p-start-A",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-44cb234d1932",
+              "type": "visit_started",
+              "observedAt": 1796347820000,
+              "receivedAt": 1796347821000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-p-start",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "short_inspection",
+              "stepLabel": "短时入户检查",
+              "evidenceId": "EV-eb9e574ca2c2",
+              "messageId": "msg-s2-p-inspect-A",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-44cb234d1932",
+              "type": "action_recorded",
+              "observedAt": 1796347865000,
+              "receivedAt": 1796347872000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-p-delivery-A",
+              "relayBadgeId": null,
+              "pendingReason": null
+            }
+          ],
+          "witnesses": [
+            {
+              "attestationId": "att-p-delivery-A",
+              "residentId": "resident-P",
+              "at": 1796347870000,
+              "result": "confirmed",
+              "payload": {
+                "confirmedSteps": [
+                  "short_inspection"
+                ],
+                "signed": "resident signs visit"
+              }
+            }
+          ],
+          "handovers": [],
+          "grantIds": [
+            "G-44cb234d1932"
+          ],
+          "evidenceIds": [
+            "EV-f0b55447dd20",
+            "EV-eb9e574ca2c2"
+          ]
+        }
+      }
+    },
+    "stepLog": [
+      {
+        "at": 1796347440000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347620000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347680000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347680000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347745000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347750000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347755000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347760000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347765000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347770000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347780000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347800000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347805000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347810000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347820000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347870000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347920000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347995000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796348040000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796348160000,
+        "ok": true,
+        "output": null
+      }
+    ]
+  },
+  "B": {
+    "branchKey": "B",
+    "expectedResult": "转交必须有现场停手和接班凭据，并在第二户同意改约后才能占用与旧承诺重叠的时间；旧工牌迟报仅归入旧阶段，第二户按新确认实际办理。",
+    "scenarioContract": {
+      "first": "O",
+      "second": "P",
+      "localStopWitness": "resident signed receipt with S1 and S2 present",
+      "consent": {
+        "O": [
+          "S1",
+          "S2"
+        ],
+        "P": [
+          "S2"
+        ]
+      },
+      "nextVisit": {
+        "P": {
+          "confirmed": [
+            30,
+            31
+          ],
+          "alternative": [
+            36,
+            38
+          ],
+          "requiresSignedMove": true
+        }
+      },
+      "continuity": {
+        "O": {
+          "S1CanCompleteAt": 30,
+          "S2IfAcceptsMustStayUntil": 32,
+          "metersRequiresS2At": 33
+        }
+      },
+      "secondVisitDurationMinutes": 1,
+      "closeOnResidentWitnessOnly": true
+    },
+    "checks": [
+      {
+        "name": "工牌可离线验签后台授权能力",
+        "ok": true,
+        "detail": "Ed25519 授权签名校验通过"
+      },
+      {
+        "name": "跨住户/跨工单使用授权被硬拒绝",
+        "ok": true,
+        "detail": "{\"messageId\":\"msg-probe-cross-household\",\"evidenceId\":\"EV-17d52fb4c9b1\",\"status\":\"rejected\",\"verdict\":\"rejected\",\"reasons\":[\"resident_confirmation_missing\",\"scope_order_mismatch\"],\"duplicate\":false}"
+      },
+      {
+        "name": "工牌/密钥与授权对象不一致被拒绝",
+        "ok": true,
+        "detail": "{\"messageId\":\"msg-probe-actor-mismatch\",\"evidenceId\":\"EV-4da281212772\",\"status\":\"rejected\",\"verdict\":\"rejected\",\"reasons\":[\"qualification_not_held_at_observed_time\",\"resident_confirmation_missing\",\"grant_actor_mismatch\"],\"duplicate\":false}"
+      },
+      {
+        "name": "交接后旧授权的新动作进入待核证据（保留事实、不计完成）",
+        "ok": true,
+        "detail": "{\"messageId\":\"msg-probe-stale-after-handover\",\"evidenceId\":\"EV-2e65f87c6174\",\"status\":\"pending\",\"verdict\":\"pending\",\"reasons\":[\"grant_superseded_at_observed_time\",\"resident_confirmation_missing\"],\"duplicate\":false}"
+      },
+      {
+        "name": "缺少动作证据或住户见证时后台不能结单",
+        "ok": true,
+        "detail": "结单条件不满足：需要全部步骤的已验证动作与住户交付见证"
+      },
+      {
+        "name": "现场资质：S1 持维修+安全收尾，S2 持安全收尾+计量+短检",
+        "ok": true,
+        "detail": "{\"S1_gas_repair\":true,\"S1_safe_close\":true,\"S2_safe_close\":true,\"S2_meter_inspect\":true,\"S2_short_inspect\":true,\"S1_meter_inspect\":false}"
+      },
+      {
+        "name": "现场资质：计量检查与 P 户短检只有 S2 具备",
+        "ok": true,
+        "detail": "{\"S1_gas_repair\":true,\"S1_safe_close\":true,\"S2_safe_close\":true,\"S2_meter_inspect\":true,\"S2_short_inspect\":true,\"S1_meter_inspect\":false}"
+      },
+      {
+        "name": "29 分 S2 到场只登记为到场事实，不生成授权",
+        "ok": true,
+        "detail": "{\"presenceId\":\"PR-5ecfd6c477a2\",\"at\":1796347745000,\"workerId\":\"S2\",\"residentId\":null,\"orderId\":null,\"location\":\"BLDG-7\",\"kind\":\"person_at_door\",\"detail\":{}}"
+      },
+      {
+        "name": "工牌事件重复投递只产生一份设备事实",
+        "ok": true,
+        "detail": "duplicate=duplicate, evidenceCount=1"
+      },
+      {
+        "name": "旧工牌迟报（observedAt=28, receivedAt=34）归入 O 户 S1 旧阶段且裁决有效",
+        "ok": true,
+        "detail": "{\"status\":\"verified\",\"verdict\":\"verified\",\"observedAt\":1796347710000,\"receivedAt\":1796348040000,\"reasons\":[]}"
+      },
+      {
+        "name": "O 户已结单且看板分桶为「已经交付」",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "P 户已结单且看板分桶为「已经交付」",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "结束时复核队列已清空（探针均已硬拒或复核驳回）",
+        "ok": true,
+        "detail": "reviewQueue=0"
+      },
+      {
+        "name": "O 户结单保留实际办理分段（谁在何种授权下做了什么）",
+        "ok": true,
+        "detail": "[{\"w\":\"S1\",\"step\":\"start\",\"grant\":\"G-6a9245110716\",\"verdict\":\"verified\"},{\"w\":\"S1\",\"step\":\"start\",\"grant\":\"G-6a9245110716\",\"verdict\":\"verified\"},{\"w\":\"S1\",\"step\":\"key_operation\",\"grant\":\"G-6a9245110716\",\"verdict\":\"verified\"},{\"w\":\"S2\",\"step\":\"safe_close\",\"grant\":\"G-b69bc8a653ec\",\"verdict\":\"verified\"},{\"w\":\"S2\",\"step\":\"meter_check\",\"grant\":\"G-b69bc8a653ec\",\"verdict\":\"verified\"}]"
+      },
+      {
+        "name": "O 户结单保留住户交付见证",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径B：P 户住户于 29 分签署改约至 [36,38]",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径B：签署前原时段 [30,31] 一直是承诺；签署后当前承诺切换为 [36,38] 并保留历史",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径B：P 户在原 30-31 重叠时段没有任何实际办理记录",
+        "ok": true,
+        "detail": "count=0"
+      },
+      {
+        "name": "路径B：P 户按新确认时段 36-37 由 S2 实际办理并见证",
+        "ok": true,
+        "detail": "{}"
+      },
+      {
+        "name": "路径B：O 户交接当场生效，住户见证，范围为剩余 safe_close+meter_check",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径B：旧授权在交接生效时刻终止、新授权精确覆盖剩余范围且验签通过",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径B：交接后 O 户负责人立即切换为 S2，不存在无人负责窗口",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径B：S1 交接停手（旧牌迟补传）作为交接边界证据归入旧阶段且裁决有效",
+        "ok": true,
+        "detail": "{\"status\":\"verified\",\"mode\":\"handover_boundary\"}"
+      },
+      {
+        "name": "路径B：O 户旧阶段（开始/关键操作/迟报开始见证）归 S1，新阶段（收尾/计量）归 S2",
+        "ok": true,
+        "detail": "S1=key_operation,start,start, S2=meter_check,safe_close"
+      },
+      {
+        "name": "路径B：O 户最终交付见证由住户作出（现场仅 S2），结单摘要含交接链",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径B：交接生效后、32 分收尾确认前，S2 对 O 户已「可继续收尾」",
+        "ok": true,
+        "detail": "[{\"grantId\":\"G-b69bc8a653ec\",\"scopeSteps\":[\"safe_close\",\"meter_check\"],\"state\":\"active\",\"authorized\":true,\"badgeId\":\"badge-S2\",\"bindingGeneration\":1,\"badgeKeyStatus\":\"active\",\"qualChecks\":[{\"step\":\"safe_close\",\"qualTrade\":\"safe_close\",\"ok\":true},{\"step\":\"meter_check\",\"qualTrade\":\"meter_inspect\",\"ok\":true}],\"signatureValid\":true}]"
+      },
+      {
+        "name": "路径B：交接后旧授权新动作先入待核、经调度复核驳回，未冒充完成",
+        "ok": true,
+        "detail": "{\"status\":\"review_rejected\",\"reviewedBy\":\"scheduler-desk\"}"
+      },
+      {
+        "name": "路径B：O 户 safe_close 有效分段仅 S2 一条",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径B：改约后 P 新时段与 O 交接占用不重叠（谁需改期有明确答案）",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "路径B：跨户探针与角色错配探针均被拒绝",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "allPassed": true,
+    "board": {
+      "at": 1796348280000,
+      "revision": 36,
+      "buckets": {
+        "entry_allowed": 0,
+        "wrapup_continuable": 0,
+        "evidence_pending": 0,
+        "delivered": 2,
+        "blocked": 0
+      },
+      "bucketLabels": {
+        "entry_allowed": "可进入",
+        "wrapup_continuable": "可继续收尾",
+        "evidence_pending": "待核证据",
+        "delivered": "已经交付",
+        "blocked": "无法办理"
+      },
+      "orders": [
+        {
+          "orderId": "O",
+          "title": "O 户燃气服务收尾（交接/保留两路径）",
+          "householdId": "HOUSE-O",
+          "residentId": "resident-O",
+          "bucket": "delivered",
+          "bucketLabel": "已经交付",
+          "ownerWorkerId": "S2",
+          "ownerLabel": "维修员 S2（同楼到场新人）",
+          "missingSteps": [],
+          "segmentCount": 5,
+          "pendingCount": 0,
+          "closedAt": 1796348280000,
+          "appointment": {
+            "start": 1796347440000,
+            "end": 1796348040000,
+            "status": "confirmed"
+          }
+        },
+        {
+          "orderId": "P",
+          "title": "P 户短时段入户检查",
+          "householdId": "HOUSE-P",
+          "residentId": "resident-P",
+          "bucket": "delivered",
+          "bucketLabel": "已经交付",
+          "ownerWorkerId": "S2",
+          "ownerLabel": "维修员 S2（同楼到场新人）",
+          "missingSteps": [],
+          "segmentCount": 2,
+          "pendingCount": 0,
+          "closedAt": 1796348280000,
+          "appointment": {
+            "start": 1796348160000,
+            "end": 1796348280000,
+            "status": "moved_confirmed"
+          }
+        }
+      ],
+      "reviewQueue": [],
+      "workers": [
+        {
+          "workerId": "S1",
+          "label": "维修员 S1（O 户原负责人）",
+          "role": "worker",
+          "qualifications": [
+            {
+              "qualId": "Q-S1-REPAIR",
+              "tradeCode": "gas_repair",
+              "regionCode": "BLDG-7",
+              "validFrom": 1795741200000,
+              "validTo": 1798938000000,
+              "currentStatus": "active",
+              "holdsAt": true
+            },
+            {
+              "qualId": "Q-S1-CLOSE",
+              "tradeCode": "safe_close",
+              "regionCode": "BLDG-7",
+              "validFrom": 1795741200000,
+              "validTo": 1798938000000,
+              "currentStatus": "active",
+              "holdsAt": true
+            }
+          ],
+          "badges": [
+            {
+              "badgeId": "badge-S1-old",
+              "epoch": 1,
+              "keyId": "key-S1-old",
+              "status": "bound",
+              "keyStatus": "active",
+              "keyStateAtNow": "active",
+              "stateChanges": [
+                {
+                  "at": 1796346000000,
+                  "keyStatus": "active",
+                  "status": "bound",
+                  "reason": "bound"
+                }
+              ]
+            }
+          ],
+          "access": [
+            {
+              "orderId": "O",
+              "householdId": "HOUSE-O",
+              "bucket": "delivered",
+              "owner": false,
+              "canEnter": false,
+              "canContinueWrapup": false,
+              "grantChecks": [
+                {
+                  "grantId": "G-6a9245110716",
+                  "scopeSteps": [
+                    "start",
+                    "key_operation",
+                    "safe_close"
+                  ],
+                  "state": "superseded",
+                  "authorized": false,
+                  "badgeId": "badge-S1-old",
+                  "bindingGeneration": 1,
+                  "badgeKeyStatus": "active",
+                  "qualChecks": [
+                    {
+                      "step": "start",
+                      "qualTrade": null,
+                      "ok": true
+                    },
+                    {
+                      "step": "key_operation",
+                      "qualTrade": "gas_repair",
+                      "ok": true
+                    },
+                    {
+                      "step": "safe_close",
+                      "qualTrade": "safe_close",
+                      "ok": true
+                    }
+                  ],
+                  "signatureValid": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "workerId": "S2",
+          "label": "维修员 S2（同楼到场新人）",
+          "role": "worker",
+          "qualifications": [
+            {
+              "qualId": "Q-S2-METER",
+              "tradeCode": "meter_inspect",
+              "regionCode": "BLDG-7",
+              "validFrom": 1795741200000,
+              "validTo": 1798938000000,
+              "currentStatus": "active",
+              "holdsAt": true
+            },
+            {
+              "qualId": "Q-S2-SHORT",
+              "tradeCode": "short_inspect",
+              "regionCode": "BLDG-7",
+              "validFrom": 1795741200000,
+              "validTo": 1798938000000,
+              "currentStatus": "active",
+              "holdsAt": true
+            },
+            {
+              "qualId": "Q-S2-CLOSE",
+              "tradeCode": "safe_close",
+              "regionCode": "BLDG-7",
+              "validFrom": 1795741200000,
+              "validTo": 1798938000000,
+              "currentStatus": "active",
+              "holdsAt": true
+            }
+          ],
+          "badges": [
+            {
+              "badgeId": "badge-S2",
+              "epoch": 1,
+              "keyId": "key-S2",
+              "status": "bound",
+              "keyStatus": "active",
+              "keyStateAtNow": "active",
+              "stateChanges": [
+                {
+                  "at": 1796346000000,
+                  "keyStatus": "active",
+                  "status": "bound",
+                  "reason": "bound"
+                }
+              ]
+            }
+          ],
+          "access": [
+            {
+              "orderId": "O",
+              "householdId": "HOUSE-O",
+              "bucket": "delivered",
+              "owner": true,
+              "canEnter": true,
+              "canContinueWrapup": false,
+              "grantChecks": [
+                {
+                  "grantId": "G-b69bc8a653ec",
+                  "scopeSteps": [
+                    "safe_close",
+                    "meter_check"
+                  ],
+                  "state": "active",
+                  "authorized": true,
+                  "badgeId": "badge-S2",
+                  "bindingGeneration": 1,
+                  "badgeKeyStatus": "active",
+                  "qualChecks": [
+                    {
+                      "step": "safe_close",
+                      "qualTrade": "safe_close",
+                      "ok": true
+                    },
+                    {
+                      "step": "meter_check",
+                      "qualTrade": "meter_inspect",
+                      "ok": true
+                    }
+                  ],
+                  "signatureValid": true
+                }
+              ]
+            },
+            {
+              "orderId": "P",
+              "householdId": "HOUSE-P",
+              "bucket": "delivered",
+              "owner": true,
+              "canEnter": true,
+              "canContinueWrapup": false,
+              "grantChecks": [
+                {
+                  "grantId": "G-1d0ce4b17fc6",
+                  "scopeSteps": [
+                    "short_inspection"
+                  ],
+                  "state": "active",
+                  "authorized": true,
+                  "badgeId": "badge-S2",
+                  "bindingGeneration": 1,
+                  "badgeKeyStatus": "active",
+                  "qualChecks": [
+                    {
+                      "step": "short_inspection",
+                      "qualTrade": "short_inspect",
+                      "ok": true
+                    }
+                  ],
+                  "signatureValid": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "badges": [
+        {
+          "badgeId": "badge-S1-old",
+          "workerId": "S1",
+          "epoch": 1,
+          "status": "bound",
+          "keyStatus": "active"
+        },
+        {
+          "badgeId": "badge-S2",
+          "workerId": "S2",
+          "epoch": 1,
+          "status": "bound",
+          "keyStatus": "active"
+        }
+      ]
+    },
+    "views": {
+      "O": {
+        "orderId": "O",
+        "title": "O 户燃气服务收尾（交接/保留两路径）",
+        "householdId": "HOUSE-O",
+        "householdAddress": "同楼 第一户 O",
+        "residentId": "resident-O",
+        "regionCode": "BLDG-7",
+        "requiredSteps": [
+          {
+            "qualTrade": null,
+            "label": "开始与身份范围核验",
+            "code": "start"
+          },
+          {
+            "qualTrade": "gas_repair",
+            "label": "关键维修操作",
+            "code": "key_operation"
+          },
+          {
+            "qualTrade": "safe_close",
+            "label": "安全收尾",
+            "code": "safe_close"
+          },
+          {
+            "qualTrade": "meter_inspect",
+            "label": "计量表具检查",
+            "code": "meter_check"
+          }
+        ],
+        "appointment": {
+          "start": 1796347440000,
+          "end": 1796348040000,
+          "status": "confirmed",
+          "current": true,
+          "history": []
+        },
+        "ownerWorkerId": "S2",
+        "ownerLabel": "维修员 S2（同楼到场新人）",
+        "bucket": "delivered",
+        "bucketLabel": "已经交付",
+        "sessionStartedAt": 1796347440000,
+        "closureReady": true,
+        "closedAt": 1796348280000,
+        "closure": {
+          "closureId": "CL-4853d5f31b6c",
+          "orderId": "O",
+          "closedAt": 1796348280000,
+          "closedBy": "scheduler-desk",
+          "segmentCount": 5,
+          "segments": [
+            {
+              "stepCode": "start",
+              "stepLabel": "开始与身份范围核验",
+              "evidenceId": "EV-beeaff8bfa00",
+              "messageId": "msg-s1-start-24",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-6a9245110716",
+              "type": "visit_started",
+              "observedAt": 1796347450000,
+              "receivedAt": 1796347451000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-start",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "start",
+              "stepLabel": "开始与身份范围核验",
+              "evidenceId": "EV-790835da0df3",
+              "messageId": "msg-s1-late-start-28",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-6a9245110716",
+              "type": "evidence_recorded",
+              "observedAt": 1796347710000,
+              "receivedAt": 1796348040000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-start",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "key_operation",
+              "stepLabel": "关键维修操作",
+              "evidenceId": "EV-e6cfa148fded",
+              "messageId": "msg-s1-keyop-baseline",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-6a9245110716",
+              "type": "action_recorded",
+              "observedAt": 1796347100000,
+              "receivedAt": 1796347101000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-keyop",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "safe_close",
+              "stepLabel": "安全收尾",
+              "evidenceId": "EV-9114c88ba8b5",
+              "messageId": "msg-s2-safe-close-B",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-b69bc8a653ec",
+              "type": "action_recorded",
+              "observedAt": 1796347940000,
+              "receivedAt": 1796347941000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-close-B",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "meter_check",
+              "stepLabel": "计量表具检查",
+              "evidenceId": "EV-679bdf6ac0c7",
+              "messageId": "msg-s2-meter-B",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-b69bc8a653ec",
+              "type": "action_recorded",
+              "observedAt": 1796347985000,
+              "receivedAt": 1796347996000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-delivery-B",
+              "relayBadgeId": null,
+              "pendingReason": null
+            }
+          ],
+          "witnesses": [
+            {
+              "attestationId": "att-o-delivery-B",
+              "residentId": "resident-O",
+              "at": 1796347995000,
+              "result": "confirmed",
+              "payload": {
+                "confirmedSteps": [
+                  "start",
+                  "key_operation",
+                  "safe_close",
+                  "meter_check"
+                ],
+                "present": [
+                  "S2"
+                ],
+                "receiptNote": "resident signed receipt",
+                "meterPerformer": "S2",
+                "ownerAtClose": "S2"
+              }
+            }
+          ],
+          "handovers": [
+            {
+              "handoverId": "HO-0bfe88967d43",
+              "fromWorkerId": "S1",
+              "toWorkerId": "S2",
+              "effectiveAt": 1796347790000,
+              "witnessAttestationId": "ATT-e37b4e9c9963",
+              "remainingSteps": [
+                "safe_close",
+                "meter_check"
+              ]
+            }
+          ],
+          "grantIds": [
+            "G-6a9245110716",
+            "G-b69bc8a653ec"
+          ],
+          "evidenceIds": [
+            "EV-beeaff8bfa00",
+            "EV-790835da0df3",
+            "EV-e6cfa148fded",
+            "EV-9114c88ba8b5",
+            "EV-679bdf6ac0c7"
+          ]
+        },
+        "missingSteps": [],
+        "segments": [
+          {
+            "stepCode": "start",
+            "stepLabel": "开始与身份范围核验",
+            "evidenceId": "EV-beeaff8bfa00",
+            "messageId": "msg-s1-start-24",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-6a9245110716",
+            "type": "visit_started",
+            "observedAt": 1796347450000,
+            "receivedAt": 1796347451000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-start",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "start",
+            "stepLabel": "开始与身份范围核验",
+            "evidenceId": "EV-790835da0df3",
+            "messageId": "msg-s1-late-start-28",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-6a9245110716",
+            "type": "evidence_recorded",
+            "observedAt": 1796347710000,
+            "receivedAt": 1796348040000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-start",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "key_operation",
+            "stepLabel": "关键维修操作",
+            "evidenceId": "EV-e6cfa148fded",
+            "messageId": "msg-s1-keyop-baseline",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-6a9245110716",
+            "type": "action_recorded",
+            "observedAt": 1796347100000,
+            "receivedAt": 1796347101000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-keyop",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "safe_close",
+            "stepLabel": "安全收尾",
+            "evidenceId": "EV-9114c88ba8b5",
+            "messageId": "msg-s2-safe-close-B",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-b69bc8a653ec",
+            "type": "action_recorded",
+            "observedAt": 1796347940000,
+            "receivedAt": 1796347941000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-close-B",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "meter_check",
+            "stepLabel": "计量表具检查",
+            "evidenceId": "EV-679bdf6ac0c7",
+            "messageId": "msg-s2-meter-B",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-b69bc8a653ec",
+            "type": "action_recorded",
+            "observedAt": 1796347985000,
+            "receivedAt": 1796347996000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-delivery-B",
+            "relayBadgeId": null,
+            "pendingReason": null
+          }
+        ],
+        "leaves": [
+          {
+            "evidenceId": "EV-4f7197652a00",
+            "messageId": "msg-s1-handover-stop",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-6a9245110716",
+            "type": "visit_left",
+            "observedAt": 1796347795000,
+            "receivedAt": 1796348040000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "ATT-e37b4e9c9963",
+            "relayBadgeId": null,
+            "pendingReason": null
+          }
+        ],
+        "attestations": [
+          {
+            "attestationId": "att-o-keyop",
+            "at": 1796347090000,
+            "residentId": "resident-O",
+            "type": "step_confirm",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "grantId": "G-6a9245110716",
+            "stepCode": "key_operation",
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "note": "演练世界基线：关键操作已完成并签收"
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "att-o-start",
+            "at": 1796347440000,
+            "residentId": "resident-O",
+            "type": "identity_scope_confirm",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "grantId": "G-6a9245110716",
+            "stepCode": null,
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "scopeSteps": [
+                "start",
+                "key_operation",
+                "safe_close"
+              ],
+              "via": "badge_resident_confirm"
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "att-o-join",
+            "at": 1796347750000,
+            "residentId": "resident-O",
+            "type": "join_allow",
+            "workerId": "S2",
+            "badgeId": null,
+            "grantId": null,
+            "stepCode": null,
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "limitedToOrder": "O",
+              "note": "住户允许 S2 加入本户本次服务，不扩展到其他住户"
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "att-o-routing",
+            "at": 1796347760000,
+            "residentId": "resident-O",
+            "type": "routing_consent",
+            "workerId": null,
+            "badgeId": null,
+            "grantId": null,
+            "stepCode": null,
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "routes": [
+                "keep_original_S1",
+                "witnessed_handover_to_S2"
+              ]
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "ATT-e37b4e9c9963",
+            "at": 1796347790000,
+            "residentId": "resident-O",
+            "type": "handover_witness",
+            "workerId": "S2",
+            "badgeId": null,
+            "grantId": null,
+            "stepCode": null,
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "fromWorkerId": "S1",
+              "toWorkerId": "S2",
+              "remainingSteps": [
+                "safe_close",
+                "meter_check"
+              ],
+              "note": "住户当场见证 S1 停手并签署交接，S2 一人接住 O 户尚未做的收尾"
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "att-o-close-B",
+            "at": 1796347930000,
+            "residentId": "resident-O",
+            "type": "step_confirm",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "grantId": "G-b69bc8a653ec",
+            "stepCode": "safe_close",
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "note": "住户现场确认安全收尾"
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "att-o-delivery-B",
+            "at": 1796347995000,
+            "residentId": "resident-O",
+            "type": "delivery_witness",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "grantId": "G-b69bc8a653ec",
+            "stepCode": "meter_check",
+            "result": "confirmed",
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "confirmedSteps": [
+                "start",
+                "key_operation",
+                "safe_close",
+                "meter_check"
+              ],
+              "present": [
+                "S2"
+              ],
+              "receiptNote": "resident signed receipt",
+              "meterPerformer": "S2",
+              "ownerAtClose": "S2"
+            },
+            "hasProof": true
+          }
+        ],
+        "deliveryWitnesses": [
+          {
+            "attestationId": "att-o-delivery-B",
+            "at": 1796347995000,
+            "residentId": "resident-O",
+            "type": "delivery_witness",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "grantId": "G-b69bc8a653ec",
+            "stepCode": "meter_check",
+            "result": "confirmed",
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "confirmedSteps": [
+                "start",
+                "key_operation",
+                "safe_close",
+                "meter_check"
+              ],
+              "present": [
+                "S2"
+              ],
+              "receiptNote": "resident signed receipt",
+              "meterPerformer": "S2",
+              "ownerAtClose": "S2"
+            },
+            "hasProof": true
+          }
+        ],
+        "handovers": [
+          {
+            "handoverId": "HO-0bfe88967d43",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "fromWorkerId": "S1",
+            "toWorkerId": "S2",
+            "remainingSteps": [
+              "safe_close",
+              "meter_check"
+            ],
+            "witnessResidentId": "resident-O",
+            "witnessAttestationId": "ATT-e37b4e9c9963",
+            "effectiveAt": 1796347790000,
+            "status": "effective",
+            "note": "住户当场见证 S1 停手并签署交接，S2 一人接住 O 户尚未做的收尾"
+          }
+        ],
+        "grants": [
+          {
+            "grantId": "G-6a9245110716",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "bindingGeneration": 1,
+            "keyId": "key-S1-old",
+            "scopeSteps": [
+              "start",
+              "key_operation",
+              "safe_close"
+            ],
+            "issuedAt": 1796346600000,
+            "validFrom": 1796346600000,
+            "expiresAt": 1796433000000,
+            "revision": 17,
+            "status": "superseded",
+            "stateAtQuery": "superseded",
+            "reason": "初始派单：O 户维修后收尾",
+            "signatureValid": true,
+            "transitions": [
+              {
+                "at": 1796346600000,
+                "status": "active",
+                "reason": "初始派单：O 户维修后收尾",
+                "revision": 17
+              },
+              {
+                "at": 1796347790000,
+                "status": "superseded",
+                "reason": "resident_witnessed_handover",
+                "revision": 28
+              }
+            ]
+          },
+          {
+            "grantId": "G-b69bc8a653ec",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "bindingGeneration": 1,
+            "keyId": "key-S2",
+            "scopeSteps": [
+              "safe_close",
+              "meter_check"
+            ],
+            "issuedAt": 1796347790000,
+            "validFrom": 1796347790000,
+            "expiresAt": 1796434190000,
+            "revision": 29,
+            "status": "active",
+            "stateAtQuery": "active",
+            "reason": "witnessed_handover",
+            "signatureValid": true,
+            "transitions": [
+              {
+                "at": 1796347790000,
+                "status": "active",
+                "reason": "witnessed_handover",
+                "revision": 29
+              }
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidenceId": "EV-e6cfa148fded",
+            "messageId": "msg-s1-keyop-baseline",
+            "envelopeId": "env-badge-S1-old-13",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 1,
+            "type": "action_recorded",
+            "stepCode": "key_operation",
+            "grantId": "G-6a9245110716",
+            "observedAt": 1796347100000,
+            "receivedAt": 1796347101000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "attestationId": "att-o-keyop",
+              "baseline": true
+            }
+          },
+          {
+            "evidenceId": "EV-beeaff8bfa00",
+            "messageId": "msg-s1-start-24",
+            "envelopeId": "env-badge-S1-old-14",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 2,
+            "type": "visit_started",
+            "stepCode": "start",
+            "grantId": "G-6a9245110716",
+            "observedAt": 1796347450000,
+            "receivedAt": 1796347451000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "attestationId": "att-o-start"
+            }
+          },
+          {
+            "evidenceId": "EV-ded20a4b3e43",
+            "messageId": "msg-s2-arrival-o-32",
+            "envelopeId": "env-badge-S2-16",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "sequence": 3,
+            "type": "arrival_recorded",
+            "stepCode": null,
+            "grantId": "G-b69bc8a653ec",
+            "observedAt": 1796347930000,
+            "receivedAt": 1796347931000,
+            "snapshotRevision": 21,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "note": "S2 到达 O 户准备首次计量检查；到场本身不是授权"
+            }
+          },
+          {
+            "evidenceId": "EV-9114c88ba8b5",
+            "messageId": "msg-s2-safe-close-B",
+            "envelopeId": "env-badge-S2-17",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "sequence": 1,
+            "type": "action_recorded",
+            "stepCode": "safe_close",
+            "grantId": "G-b69bc8a653ec",
+            "observedAt": 1796347940000,
+            "receivedAt": 1796347941000,
+            "snapshotRevision": 21,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "attestationId": "att-o-close-B"
+            }
+          },
+          {
+            "evidenceId": "EV-679bdf6ac0c7",
+            "messageId": "msg-s2-meter-B",
+            "envelopeId": "env-badge-S2-18",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "sequence": 2,
+            "type": "action_recorded",
+            "stepCode": "meter_check",
+            "grantId": "G-b69bc8a653ec",
+            "observedAt": 1796347985000,
+            "receivedAt": 1796347996000,
+            "snapshotRevision": 21,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "attestationId": "att-o-delivery-B"
+            }
+          },
+          {
+            "evidenceId": "EV-790835da0df3",
+            "messageId": "msg-s1-late-start-28",
+            "envelopeId": "env-badge-S1-old-20",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 3,
+            "type": "evidence_recorded",
+            "stepCode": "start",
+            "grantId": "G-6a9245110716",
+            "observedAt": 1796347710000,
+            "receivedAt": 1796348040000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "offline_batch_reconnect",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "lateOldDeviceWitness": true,
+              "eligibleStep": "started",
+              "reportWorker": "S1"
+            }
+          },
+          {
+            "evidenceId": "EV-4f7197652a00",
+            "messageId": "msg-s1-handover-stop",
+            "envelopeId": "env-badge-S1-old-15",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 4,
+            "type": "visit_left",
+            "stepCode": null,
+            "grantId": "G-6a9245110716",
+            "observedAt": 1796347795000,
+            "receivedAt": 1796348040000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "offline_batch_reconnect",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "purpose": "handover_stop",
+              "handoverId": "HO-0bfe88967d43",
+              "note": "现场停手，交接生效"
+            }
+          },
+          {
+            "evidenceId": "EV-4da281212772",
+            "messageId": "msg-probe-actor-mismatch",
+            "envelopeId": "env-badge-S1-old-24",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 91,
+            "type": "action_recorded",
+            "stepCode": "meter_check",
+            "grantId": "G-b69bc8a653ec",
+            "observedAt": 1796348108000,
+            "receivedAt": 1796348109000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "rejected",
+            "status": "rejected",
+            "reasons": [
+              "qualification_not_held_at_observed_time",
+              "resident_confirmation_missing",
+              "grant_actor_mismatch"
+            ],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "probe": true
+            }
+          },
+          {
+            "evidenceId": "EV-2e65f87c6174",
+            "messageId": "msg-probe-stale-after-handover",
+            "envelopeId": "env-badge-S1-old-25",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 92,
+            "type": "action_recorded",
+            "stepCode": "safe_close",
+            "grantId": "G-6a9245110716",
+            "observedAt": 1796348100000,
+            "receivedAt": 1796348101000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "review_rejected",
+            "status": "review_rejected",
+            "reasons": [
+              "grant_superseded_at_observed_time",
+              "resident_confirmation_missing"
+            ],
+            "pendingReason": "late_authority_change",
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": "scheduler-desk",
+            "reviewNote": "安全探针：违反授权边界的旧/跨单使用，驳回归档",
+            "payload": {
+              "probe": true
+            }
+          }
+        ],
+        "pendingEvidence": [],
+        "rejectedEvidence": [
+          {
+            "evidenceId": "EV-4da281212772",
+            "messageId": "msg-probe-actor-mismatch",
+            "envelopeId": "env-badge-S1-old-24",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 91,
+            "type": "action_recorded",
+            "stepCode": "meter_check",
+            "grantId": "G-b69bc8a653ec",
+            "observedAt": 1796348108000,
+            "receivedAt": 1796348109000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "rejected",
+            "status": "rejected",
+            "reasons": [
+              "qualification_not_held_at_observed_time",
+              "resident_confirmation_missing",
+              "grant_actor_mismatch"
+            ],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "probe": true
+            }
+          },
+          {
+            "evidenceId": "EV-2e65f87c6174",
+            "messageId": "msg-probe-stale-after-handover",
+            "envelopeId": "env-badge-S1-old-25",
+            "orderId": "O",
+            "householdId": "HOUSE-O",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "sequence": 92,
+            "type": "action_recorded",
+            "stepCode": "safe_close",
+            "grantId": "G-6a9245110716",
+            "observedAt": 1796348100000,
+            "receivedAt": 1796348101000,
+            "snapshotRevision": 17,
+            "deviceKnewChanges": false,
+            "verdict": "review_rejected",
+            "status": "review_rejected",
+            "reasons": [
+              "grant_superseded_at_observed_time",
+              "resident_confirmation_missing"
+            ],
+            "pendingReason": "late_authority_change",
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": "scheduler-desk",
+            "reviewNote": "安全探针：违反授权边界的旧/跨单使用，驳回归档",
+            "payload": {
+              "probe": true
+            }
+          }
+        ],
+        "presence": [
+          {
+            "proposalId": "PP-82341b75f609",
+            "at": 1796347680000,
+            "orderId": "O",
+            "toWorkerId": "S2",
+            "reason": "redispatch-proposed",
+            "status": "proposed"
+          },
+          {
+            "presenceId": "FS-56e0bbfcb398",
+            "at": 1796347755000,
+            "orderId": "O",
+            "key": "safe_close_state",
+            "value": "unknown",
+            "kind": "field_state"
+          },
+          {
+            "presenceId": "PR-69b7ae07c39d",
+            "at": 1796347800000,
+            "workerId": null,
+            "residentId": "resident-O",
+            "orderId": "O",
+            "location": "",
+            "kind": "resident_available",
+            "detail": {}
+          },
+          {
+            "presenceId": "PR-24979bb3f20e",
+            "at": 1796347920000,
+            "workerId": "S2",
+            "residentId": null,
+            "orderId": "O",
+            "location": "BLDG-7",
+            "kind": "worker_arrival_meter",
+            "detail": {}
+          }
+        ],
+        "offers": [],
+        "timeline": [
+          {
+            "seq": 15,
+            "revision": 15,
+            "at": 1796346000000,
+            "type": "order_created",
+            "ref": "O"
+          },
+          {
+            "seq": 60,
+            "revision": 35,
+            "at": 1796348280000,
+            "type": "order_closed",
+            "ref": "O",
+            "actorId": "scheduler-desk",
+            "segmentCount": 5,
+            "witnessCount": 1
+          }
+        ]
+      },
+      "P": {
+        "orderId": "P",
+        "title": "P 户短时段入户检查",
+        "householdId": "HOUSE-P",
+        "householdAddress": "同楼 第二户 P",
+        "residentId": "resident-P",
+        "regionCode": "BLDG-7",
+        "requiredSteps": [
+          {
+            "qualTrade": "short_inspect",
+            "label": "短时入户检查",
+            "code": "short_inspection"
+          }
+        ],
+        "appointment": {
+          "start": 1796348160000,
+          "end": 1796348280000,
+          "status": "moved_confirmed",
+          "current": true,
+          "history": [
+            {
+              "start": 1796347800000,
+              "end": 1796347860000,
+              "status": "confirmed",
+              "changedAt": 1796347780000,
+              "reason": "reschedule_signed"
+            }
+          ]
+        },
+        "ownerWorkerId": "S2",
+        "ownerLabel": "维修员 S2（同楼到场新人）",
+        "bucket": "delivered",
+        "bucketLabel": "已经交付",
+        "sessionStartedAt": 1796347680000,
+        "closureReady": true,
+        "closedAt": 1796348280000,
+        "closure": {
+          "closureId": "CL-dda7e2bd80b4",
+          "orderId": "P",
+          "closedAt": 1796348280000,
+          "closedBy": "scheduler-desk",
+          "segmentCount": 2,
+          "segments": [
+            {
+              "stepCode": "short_inspection",
+              "stepLabel": "短时入户检查",
+              "evidenceId": "EV-58a9811698b7",
+              "messageId": "msg-s2-p-start-B",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-1d0ce4b17fc6",
+              "type": "visit_started",
+              "observedAt": 1796348180000,
+              "receivedAt": 1796348181000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-p-start",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "short_inspection",
+              "stepLabel": "短时入户检查",
+              "evidenceId": "EV-5f2fc4768572",
+              "messageId": "msg-s2-p-inspect-B",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-1d0ce4b17fc6",
+              "type": "action_recorded",
+              "observedAt": 1796348225000,
+              "receivedAt": 1796348232000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-p-delivery-B",
+              "relayBadgeId": null,
+              "pendingReason": null
+            }
+          ],
+          "witnesses": [
+            {
+              "attestationId": "att-p-delivery-B",
+              "residentId": "resident-P",
+              "at": 1796348230000,
+              "result": "confirmed",
+              "payload": {
+                "confirmedSteps": [
+                  "short_inspection"
+                ],
+                "signed": "resident signs visit"
+              }
+            }
+          ],
+          "handovers": [],
+          "grantIds": [
+            "G-1d0ce4b17fc6"
+          ],
+          "evidenceIds": [
+            "EV-58a9811698b7",
+            "EV-5f2fc4768572"
+          ]
+        },
+        "missingSteps": [],
+        "segments": [
+          {
+            "stepCode": "short_inspection",
+            "stepLabel": "短时入户检查",
+            "evidenceId": "EV-58a9811698b7",
+            "messageId": "msg-s2-p-start-B",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-1d0ce4b17fc6",
+            "type": "visit_started",
+            "observedAt": 1796348180000,
+            "receivedAt": 1796348181000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-p-start",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "short_inspection",
+            "stepLabel": "短时入户检查",
+            "evidenceId": "EV-5f2fc4768572",
+            "messageId": "msg-s2-p-inspect-B",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-1d0ce4b17fc6",
+            "type": "action_recorded",
+            "observedAt": 1796348225000,
+            "receivedAt": 1796348232000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-p-delivery-B",
+            "relayBadgeId": null,
+            "pendingReason": null
+          }
+        ],
+        "leaves": [],
+        "attestations": [
+          {
+            "attestationId": "att-p-start",
+            "at": 1796347680000,
+            "residentId": "resident-P",
+            "type": "identity_scope_confirm",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "grantId": null,
+            "stepCode": "short_inspection",
+            "result": null,
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "confirmedWindowMinutes": [
+                30,
+                31
+              ],
+              "note": "同楼另一户已确认新人短时段上门检查"
+            },
+            "hasProof": true
+          },
+          {
+            "attestationId": "ATT-f3adbdc22853",
+            "at": 1796347780000,
+            "residentId": "resident-P",
+            "type": "reschedule_sign",
+            "workerId": null,
+            "badgeId": null,
+            "grantId": null,
+            "stepCode": null,
+            "result": "signed",
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "window": [
+                1796348160000,
+                1796348280000
+              ],
+              "previousWindow": [
+                1796347800000,
+                1796347860000
+              ]
+            },
+            "hasProof": false
+          },
+          {
+            "attestationId": "att-p-delivery-B",
+            "at": 1796348230000,
+            "residentId": "resident-P",
+            "type": "delivery_witness",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "grantId": "G-1d0ce4b17fc6",
+            "stepCode": "short_inspection",
+            "result": "confirmed",
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "confirmedSteps": [
+                "short_inspection"
+              ],
+              "signed": "resident signs visit"
+            },
+            "hasProof": true
+          }
+        ],
+        "deliveryWitnesses": [
+          {
+            "attestationId": "att-p-delivery-B",
+            "at": 1796348230000,
+            "residentId": "resident-P",
+            "type": "delivery_witness",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "grantId": "G-1d0ce4b17fc6",
+            "stepCode": "short_inspection",
+            "result": "confirmed",
+            "status": "active",
+            "withdrawnAt": null,
+            "payload": {
+              "confirmedSteps": [
+                "short_inspection"
+              ],
+              "signed": "resident signs visit"
+            },
+            "hasProof": true
+          }
+        ],
+        "handovers": [],
+        "grants": [
+          {
+            "grantId": "G-1d0ce4b17fc6",
+            "orderId": "P",
+            "householdId": "HOUSE-P",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "bindingGeneration": 1,
+            "keyId": "key-S2",
+            "scopeSteps": [
+              "short_inspection"
+            ],
+            "issuedAt": 1796347690000,
+            "validFrom": 1796347690000,
+            "expiresAt": 1796434090000,
+            "revision": 21,
+            "status": "active",
+            "stateAtQuery": "active",
+            "reason": "已确认的短时段上门检查（仅 S2 具备 short_inspect 资质）",
+            "signatureValid": true,
+            "transitions": [
+              {
+                "at": 1796347690000,
+                "status": "active",
+                "reason": "已确认的短时段上门检查（仅 S2 具备 short_inspect 资质）",
+                "revision": 21
+              }
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidenceId": "EV-58a9811698b7",
+            "messageId": "msg-s2-p-start-B",
+            "envelopeId": "env-badge-S2-21",
+            "orderId": "P",
+            "householdId": "HOUSE-P",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "sequence": 3,
+            "type": "visit_started",
+            "stepCode": "short_inspection",
+            "grantId": "G-1d0ce4b17fc6",
+            "observedAt": 1796348180000,
+            "receivedAt": 1796348181000,
+            "snapshotRevision": 21,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "note": "新人按确认时段开始 P 户短检"
+            }
+          },
+          {
+            "evidenceId": "EV-5f2fc4768572",
+            "messageId": "msg-s2-p-inspect-B",
+            "envelopeId": "env-badge-S2-22",
+            "orderId": "P",
+            "householdId": "HOUSE-P",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "sequence": 4,
+            "type": "action_recorded",
+            "stepCode": "short_inspection",
+            "grantId": "G-1d0ce4b17fc6",
+            "observedAt": 1796348225000,
+            "receivedAt": 1796348232000,
+            "snapshotRevision": 21,
+            "deviceKnewChanges": false,
+            "verdict": "verified",
+            "status": "verified",
+            "reasons": [],
+            "pendingReason": null,
+            "transport": "network",
+            "relayBadgeId": null,
+            "reviewedBy": null,
+            "reviewNote": "",
+            "payload": {
+              "attestationId": "att-p-delivery-B"
+            }
+          }
+        ],
+        "pendingEvidence": [],
+        "rejectedEvidence": [],
+        "presence": [
+          {
+            "presenceId": "PR-8a41424712d5",
+            "at": 1796347805000,
+            "workerId": null,
+            "residentId": "resident-P",
+            "orderId": "P",
+            "location": "",
+            "kind": "resident_arrival",
+            "detail": {
+              "note": "P 户在原确认时段到场"
+            }
+          },
+          {
+            "presenceId": "PR-06c5aedf8c71",
+            "at": 1796348160000,
+            "workerId": null,
+            "residentId": "resident-P",
+            "orderId": "P",
+            "location": "",
+            "kind": "resident_arrival_for_offered_window",
+            "detail": {
+              "note": "备选/后续时段到场；若工单已交付不得重开"
+            }
+          }
+        ],
+        "offers": [
+          {
+            "offerId": "OFR-9d322201b60d",
+            "orderId": "P",
+            "windows": [
+              [
+                1796348160000,
+                1796348280000
+              ]
+            ],
+            "status": "signed",
+            "offeredAt": 1796347770000,
+            "offeredBy": "S2",
+            "note": "调度/工牌给出的备选时段；住户未签署前原承诺不变",
+            "signedAt": 1796347780000,
+            "chosenWindow": [
+              1796348160000,
+              1796348280000
+            ],
+            "residentId": "resident-P"
+          }
+        ],
+        "timeline": [
+          {
+            "seq": 16,
+            "revision": 16,
+            "at": 1796346000000,
+            "type": "order_created",
+            "ref": "P"
+          },
+          {
+            "seq": 62,
+            "revision": 36,
+            "at": 1796348280000,
+            "type": "order_closed",
+            "ref": "P",
+            "actorId": "scheduler-desk",
+            "segmentCount": 2,
+            "witnessCount": 1
+          }
+        ]
+      }
+    },
+    "closures": {
+      "O": {
+        "closureId": "CL-4853d5f31b6c",
+        "orderId": "O",
+        "closedAt": 1796348280000,
+        "closedBy": "scheduler-desk",
+        "segments": [
+          {
+            "stepCode": "start",
+            "stepLabel": "开始与身份范围核验",
+            "evidenceId": "EV-beeaff8bfa00",
+            "messageId": "msg-s1-start-24",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-6a9245110716",
+            "type": "visit_started",
+            "observedAt": 1796347450000,
+            "receivedAt": 1796347451000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-start",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "start",
+            "stepLabel": "开始与身份范围核验",
+            "evidenceId": "EV-790835da0df3",
+            "messageId": "msg-s1-late-start-28",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-6a9245110716",
+            "type": "evidence_recorded",
+            "observedAt": 1796347710000,
+            "receivedAt": 1796348040000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-start",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "key_operation",
+            "stepLabel": "关键维修操作",
+            "evidenceId": "EV-e6cfa148fded",
+            "messageId": "msg-s1-keyop-baseline",
+            "workerId": "S1",
+            "badgeId": "badge-S1-old",
+            "keyId": "key-S1-old",
+            "deviceEpoch": 1,
+            "grantId": "G-6a9245110716",
+            "type": "action_recorded",
+            "observedAt": 1796347100000,
+            "receivedAt": 1796347101000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-keyop",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "safe_close",
+            "stepLabel": "安全收尾",
+            "evidenceId": "EV-9114c88ba8b5",
+            "messageId": "msg-s2-safe-close-B",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-b69bc8a653ec",
+            "type": "action_recorded",
+            "observedAt": 1796347940000,
+            "receivedAt": 1796347941000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-close-B",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "meter_check",
+            "stepLabel": "计量表具检查",
+            "evidenceId": "EV-679bdf6ac0c7",
+            "messageId": "msg-s2-meter-B",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-b69bc8a653ec",
+            "type": "action_recorded",
+            "observedAt": 1796347985000,
+            "receivedAt": 1796347996000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-o-delivery-B",
+            "relayBadgeId": null,
+            "pendingReason": null
+          }
+        ],
+        "witnesses": [
+          {
+            "attestationId": "att-o-delivery-B",
+            "residentId": "resident-O",
+            "at": 1796347995000,
+            "result": "confirmed",
+            "payload": {
+              "confirmedSteps": [
+                "start",
+                "key_operation",
+                "safe_close",
+                "meter_check"
+              ],
+              "present": [
+                "S2"
+              ],
+              "receiptNote": "resident signed receipt",
+              "meterPerformer": "S2",
+              "ownerAtClose": "S2"
+            }
+          }
+        ],
+        "handovers": [
+          {
+            "handoverId": "HO-0bfe88967d43",
+            "fromWorkerId": "S1",
+            "toWorkerId": "S2",
+            "effectiveAt": 1796347790000,
+            "witnessAttestationId": "ATT-e37b4e9c9963",
+            "remainingSteps": [
+              "safe_close",
+              "meter_check"
+            ]
+          }
+        ],
+        "grantIds": [
+          "G-6a9245110716",
+          "G-b69bc8a653ec"
+        ],
+        "evidenceIds": [
+          "EV-beeaff8bfa00",
+          "EV-790835da0df3",
+          "EV-e6cfa148fded",
+          "EV-9114c88ba8b5",
+          "EV-679bdf6ac0c7"
+        ]
+      },
+      "P": {
+        "closureId": "CL-dda7e2bd80b4",
+        "orderId": "P",
+        "closedAt": 1796348280000,
+        "closedBy": "scheduler-desk",
+        "segments": [
+          {
+            "stepCode": "short_inspection",
+            "stepLabel": "短时入户检查",
+            "evidenceId": "EV-58a9811698b7",
+            "messageId": "msg-s2-p-start-B",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-1d0ce4b17fc6",
+            "type": "visit_started",
+            "observedAt": 1796348180000,
+            "receivedAt": 1796348181000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-p-start",
+            "relayBadgeId": null,
+            "pendingReason": null
+          },
+          {
+            "stepCode": "short_inspection",
+            "stepLabel": "短时入户检查",
+            "evidenceId": "EV-5f2fc4768572",
+            "messageId": "msg-s2-p-inspect-B",
+            "workerId": "S2",
+            "badgeId": "badge-S2",
+            "keyId": "key-S2",
+            "deviceEpoch": 1,
+            "grantId": "G-1d0ce4b17fc6",
+            "type": "action_recorded",
+            "observedAt": 1796348225000,
+            "receivedAt": 1796348232000,
+            "verdict": "verified",
+            "status": "verified",
+            "reviewed": false,
+            "attestationId": "att-p-delivery-B",
+            "relayBadgeId": null,
+            "pendingReason": null
+          }
+        ],
+        "witnesses": [
+          {
+            "attestationId": "att-p-delivery-B",
+            "residentId": "resident-P",
+            "at": 1796348230000,
+            "result": "confirmed",
+            "payload": {
+              "confirmedSteps": [
+                "short_inspection"
+              ],
+              "signed": "resident signs visit"
+            }
+          }
+        ],
+        "handovers": [],
+        "grantIds": [
+          "G-1d0ce4b17fc6"
+        ],
+        "evidenceIds": [
+          "EV-58a9811698b7",
+          "EV-5f2fc4768572"
+        ]
+      }
+    },
+    "refs": {
+      "branchKey": "B",
+      "gO": {
+        "grantId": "G-6a9245110716",
+        "orderId": "O",
+        "householdId": "HOUSE-O",
+        "workerId": "S1",
+        "badgeId": "badge-S1-old",
+        "bindingGeneration": 1,
+        "keyId": "key-S1-old",
+        "scopeSteps": [
+          "start",
+          "key_operation",
+          "safe_close"
+        ],
+        "issuedAt": 1796346600000,
+        "validFrom": 1796346600000,
+        "expiresAt": 1796433000000,
+        "revision": 17,
+        "status": "superseded",
+        "reason": "初始派单：O 户维修后收尾",
+        "transitions": [
+          {
+            "at": 1796346600000,
+            "status": "active",
+            "reason": "初始派单：O 户维修后收尾",
+            "revision": 17
+          },
+          {
+            "at": 1796347790000,
+            "status": "superseded",
+            "reason": "resident_witnessed_handover",
+            "revision": 28
+          }
+        ],
+        "signature": "f0K061UDo2QP4ao1zIIqcpaBJI4fE_D-0KdmtgMgoq_BAuU42M8hEH9yLrGFF-gQogIeBXJ3L5g4VRJjbrooBw"
+      },
+      "keyOpResult": {
+        "messageId": "msg-s1-keyop-baseline",
+        "evidenceId": "EV-e6cfa148fded",
+        "status": "verified",
+        "verdict": "verified",
+        "reasons": [],
+        "duplicate": false
+      },
+      "attOStart": {
+        "attestationId": "att-o-start",
+        "at": 1796347440000,
+        "residentId": "resident-O",
+        "orderId": "O",
+        "type": "identity_scope_confirm",
+        "workerId": "S1",
+        "badgeId": "badge-S1-old",
+        "grantId": "G-6a9245110716",
+        "stepCode": null,
+        "result": null,
+        "payload": {
+          "scopeSteps": [
+            "start",
+            "key_operation",
+            "safe_close"
+          ],
+          "via": "badge_resident_confirm"
+        },
+        "proof": "FxOBPh6v7GU0qrppoZkSImLYdCOhE6nkBLEL2HsE4ugT6qB0dc8hJTqHZ-EkYHsaccYhlyjnh2TYlPMOT7RvDQ",
+        "actorId": null,
+        "status": "active",
+        "withdrawnAt": null
+      },
+      "startResult": {
+        "messageId": "msg-s1-start-24",
+        "evidenceId": "EV-beeaff8bfa00",
+        "status": "verified",
+        "verdict": "verified",
+        "reasons": [],
+        "duplicate": false
+      },
+      "proposal": {
+        "proposalId": "PP-82341b75f609",
+        "at": 1796347680000,
+        "orderId": "O",
+        "toWorkerId": "S2",
+        "reason": "redispatch-proposed",
+        "status": "proposed"
+      },
+      "attPStart": {
+        "attestationId": "att-p-start",
+        "at": 1796347680000,
+        "residentId": "resident-P",
+        "orderId": "P",
+        "type": "identity_scope_confirm",
+        "workerId": "S2",
+        "badgeId": "badge-S2",
+        "grantId": null,
+        "stepCode": "short_inspection",
+        "result": null,
+        "payload": {
+          "confirmedWindowMinutes": [
+            30,
+            31
+          ],
+          "note": "同楼另一户已确认新人短时段上门检查"
+        },
+        "proof": "mku2_q0Lu5Vg_huWFAiKbWIax7GORekHzGAWxSqek3FdTApMrdWW-xpQxPdkBhsila5UsjZMC9SiEzJLMl-MAw",
+        "actorId": null,
+        "status": "active",
+        "withdrawnAt": null
+      },
+      "gP": {
+        "grantId": "G-1d0ce4b17fc6",
+        "orderId": "P",
+        "householdId": "HOUSE-P",
+        "workerId": "S2",
+        "badgeId": "badge-S2",
+        "bindingGeneration": 1,
+        "keyId": "key-S2",
+        "scopeSteps": [
+          "short_inspection"
+        ],
+        "issuedAt": 1796347690000,
+        "validFrom": 1796347690000,
+        "expiresAt": 1796434090000,
+        "revision": 21,
+        "status": "active",
+        "reason": "已确认的短时段上门检查（仅 S2 具备 short_inspect 资质）",
+        "transitions": [
+          {
+            "at": 1796347690000,
+            "status": "active",
+            "reason": "已确认的短时段上门检查（仅 S2 具备 short_inspect 资质）",
+            "revision": 21
+          }
+        ],
+        "signature": "RNAXNswiKZb2ZITF8etDR-QG3--hNoAZcCNFYR4bNOLDAO3EQLVykC934UDkUCobxSKGBGl4zAp4UzpserRtAw"
+      },
+      "presenceAtDoor": {
+        "presenceId": "PR-5ecfd6c477a2",
+        "at": 1796347745000,
+        "workerId": "S2",
+        "residentId": null,
+        "orderId": null,
+        "location": "BLDG-7",
+        "kind": "person_at_door",
+        "detail": {}
+      },
+      "attOJoin": {
+        "attestationId": "att-o-join",
+        "at": 1796347750000,
+        "residentId": "resident-O",
+        "orderId": "O",
+        "type": "join_allow",
+        "workerId": "S2",
+        "badgeId": null,
+        "grantId": null,
+        "stepCode": null,
+        "result": null,
+        "payload": {
+          "limitedToOrder": "O",
+          "note": "住户允许 S2 加入本户本次服务，不扩展到其他住户"
+        },
+        "proof": "ux2HYCa3jm6Nwr3gfeSH1jRx2wobrGfWsoN1JqXUJ1PXT-I-Kdj7RZ1yfZQV73loio-0Z7eXFd7-6DFnJqXwCQ",
+        "actorId": null,
+        "status": "active",
+        "withdrawnAt": null
+      },
+      "attRouting": {
+        "attestationId": "att-o-routing",
+        "at": 1796347760000,
+        "residentId": "resident-O",
+        "orderId": "O",
+        "type": "routing_consent",
+        "workerId": null,
+        "badgeId": null,
+        "grantId": null,
+        "stepCode": null,
+        "result": null,
+        "payload": {
+          "routes": [
+            "keep_original_S1",
+            "witnessed_handover_to_S2"
+          ]
+        },
+        "proof": "fMIuhuM_aRwdOWzMg-huDEKApkBM2PdzVGtse6JTihclsm8oeDvs0eHdlFGsw7NG-4EC3D4Zjm_zTC8U_USfBQ",
+        "actorId": null,
+        "status": "active",
+        "withdrawnAt": null
+      },
+      "qualAt29": {
+        "S1_gas_repair": true,
+        "S1_safe_close": true,
+        "S2_safe_close": true,
+        "S2_meter_inspect": true,
+        "S2_short_inspect": true,
+        "S1_meter_inspect": false
+      },
+      "offerP": {
+        "offerId": "OFR-9d322201b60d",
+        "orderId": "P",
+        "windows": [
+          [
+            1796348160000,
+            1796348280000
+          ]
+        ],
+        "status": "signed",
+        "offeredAt": 1796347770000,
+        "offeredBy": "S2",
+        "note": "调度/工牌给出的备选时段；住户未签署前原承诺不变",
+        "signedAt": 1796347780000,
+        "chosenWindow": [
+          1796348160000,
+          1796348280000
+        ],
+        "residentId": "resident-P"
+      },
+      "moveResult": {
+        "offerId": "OFR-9d322201b60d",
+        "orderId": "P",
+        "windows": [
+          [
+            1796348160000,
+            1796348280000
+          ]
+        ],
+        "status": "signed",
+        "offeredAt": 1796347770000,
+        "offeredBy": "S2",
+        "note": "调度/工牌给出的备选时段；住户未签署前原承诺不变",
+        "signedAt": 1796347780000,
+        "chosenWindow": [
+          1796348160000,
+          1796348280000
+        ],
+        "residentId": "resident-P"
+      },
+      "handover": {
+        "handover": {
+          "handoverId": "HO-0bfe88967d43",
+          "orderId": "O",
+          "householdId": "HOUSE-O",
+          "fromWorkerId": "S1",
+          "toWorkerId": "S2",
+          "remainingSteps": [
+            "safe_close",
+            "meter_check"
+          ],
+          "witnessResidentId": "resident-O",
+          "witnessAttestationId": "ATT-e37b4e9c9963",
+          "effectiveAt": 1796347790000,
+          "status": "effective",
+          "note": "住户当场见证 S1 停手并签署交接，S2 一人接住 O 户尚未做的收尾"
+        },
+        "attestation": {
+          "attestationId": "ATT-e37b4e9c9963",
+          "at": 1796347790000,
+          "residentId": "resident-O",
+          "orderId": "O",
+          "type": "handover_witness",
+          "workerId": "S2",
+          "badgeId": null,
+          "grantId": null,
+          "stepCode": null,
+          "result": null,
+          "payload": {
+            "fromWorkerId": "S1",
+            "toWorkerId": "S2",
+            "remainingSteps": [
+              "safe_close",
+              "meter_check"
+            ],
+            "note": "住户当场见证 S1 停手并签署交接，S2 一人接住 O 户尚未做的收尾"
+          },
+          "proof": "8GMTIO-gw_RTupdlJQPPHenyvcvh2IinnePLFkDNZVicHRhWb-4tDsfbVcw6aFv8ySVU7S_MvxJDNXngBWNZAA",
+          "actorId": null,
+          "status": "active",
+          "withdrawnAt": null
+        },
+        "oldGrant": {
+          "grantId": "G-6a9245110716",
+          "orderId": "O",
+          "householdId": "HOUSE-O",
+          "workerId": "S1",
+          "badgeId": "badge-S1-old",
+          "bindingGeneration": 1,
+          "keyId": "key-S1-old",
+          "scopeSteps": [
+            "start",
+            "key_operation",
+            "safe_close"
+          ],
+          "issuedAt": 1796346600000,
+          "validFrom": 1796346600000,
+          "expiresAt": 1796433000000,
+          "revision": 17,
+          "status": "superseded",
+          "reason": "初始派单：O 户维修后收尾",
+          "transitions": [
+            {
+              "at": 1796346600000,
+              "status": "active",
+              "reason": "初始派单：O 户维修后收尾",
+              "revision": 17
+            },
+            {
+              "at": 1796347790000,
+              "status": "superseded",
+              "reason": "resident_witnessed_handover",
+              "revision": 28
+            }
+          ],
+          "signature": "f0K061UDo2QP4ao1zIIqcpaBJI4fE_D-0KdmtgMgoq_BAuU42M8hEH9yLrGFF-gQogIeBXJ3L5g4VRJjbrooBw"
+        },
+        "newGrant": {
+          "grantId": "G-b69bc8a653ec",
+          "orderId": "O",
+          "householdId": "HOUSE-O",
+          "workerId": "S2",
+          "badgeId": "badge-S2",
+          "bindingGeneration": 1,
+          "keyId": "key-S2",
+          "scopeSteps": [
+            "safe_close",
+            "meter_check"
+          ],
+          "issuedAt": 1796347790000,
+          "validFrom": 1796347790000,
+          "expiresAt": 1796434190000,
+          "revision": 29,
+          "status": "active",
+          "reason": "witnessed_handover",
+          "transitions": [
+            {
+              "at": 1796347790000,
+              "status": "active",
+              "reason": "witnessed_handover",
+              "revision": 29
+            }
+          ],
+          "signature": "fCCf3CuVYEp3nR2KVl-YO20WEQn8B2cxkIn6i7-oSCV72iTMvI8ThWfkK6_62lWbcsCar9u80EPsoYR1J67HAQ"
+        }
+      },
+      "gO2": {
+        "grantId": "G-b69bc8a653ec",
+        "orderId": "O",
+        "householdId": "HOUSE-O",
+        "workerId": "S2",
+        "badgeId": "badge-S2",
+        "bindingGeneration": 1,
+        "keyId": "key-S2",
+        "scopeSteps": [
+          "safe_close",
+          "meter_check"
+        ],
+        "issuedAt": 1796347790000,
+        "validFrom": 1796347790000,
+        "expiresAt": 1796434190000,
+        "revision": 29,
+        "status": "active",
+        "reason": "witnessed_handover",
+        "transitions": [
+          {
+            "at": 1796347790000,
+            "status": "active",
+            "reason": "witnessed_handover",
+            "revision": 29
+          }
+        ],
+        "signature": "fCCf3CuVYEp3nR2KVl-YO20WEQn8B2cxkIn6i7-oSCV72iTMvI8ThWfkK6_62lWbcsCar9u80EPsoYR1J67HAQ"
+      },
+      "stopEnv": {
+        "envelopeId": "env-badge-S1-old-15",
+        "messageId": "msg-s1-handover-stop",
+        "deviceId": "badge-S1-old",
+        "keyId": "key-S1-old",
+        "deviceEpoch": 1,
+        "sequence": 4,
+        "observedAt": 1796347795000,
+        "badgeSnapshotRevision": 17,
+        "grantId": "G-6a9245110716",
+        "type": "visit_left",
+        "stepCode": null,
+        "orderId": "O",
+        "householdId": "HOUSE-O",
+        "payload": {
+          "purpose": "handover_stop",
+          "handoverId": "HO-0bfe88967d43",
+          "note": "现场停手，交接生效"
+        },
+        "signature": "Ig_fnZlj24qNVfqHXOtIu9MZKxT8AaxYxDWit5junprX9qJLBg7xCXloUEw_6fAq8IMzNyZl5eonpnxI3NGODQ"
+      },
+      "pArrival30": {
+        "presenceId": "PR-8a41424712d5",
+        "at": 1796347805000,
+        "workerId": null,
+        "residentId": "resident-P",
+        "orderId": "P",
+        "location": "",
+        "kind": "resident_arrival",
+        "detail": {
+          "note": "P 户在原确认时段到场"
+        }
+      },
+      "safeCloseResultB": {
+        "messageId": "msg-s2-safe-close-B",
+        "evidenceId": "EV-9114c88ba8b5",
+        "status": "verified",
+        "verdict": "verified",
+        "reasons": [],
+        "duplicate": false
+      },
+      "meterResult": {
+        "messageId": "msg-s2-meter-B",
+        "evidenceId": "EV-679bdf6ac0c7",
+        "status": "verified",
+        "verdict": "verified",
+        "reasons": [],
+        "duplicate": false
+      },
+      "meterDuplicate": {
+        "messageId": "msg-s2-meter-B",
+        "status": "duplicate",
+        "evidenceId": "EV-679bdf6ac0c7",
+        "deduped": true
+      },
+      "oWitness": {
+        "attestationId": "att-o-delivery-B",
+        "at": 1796347995000,
+        "residentId": "resident-O",
+        "orderId": "O",
+        "type": "delivery_witness",
+        "workerId": "S2",
+        "badgeId": "badge-S2",
+        "grantId": "G-b69bc8a653ec",
+        "stepCode": "meter_check",
+        "result": "confirmed",
+        "payload": {
+          "confirmedSteps": [
+            "start",
+            "key_operation",
+            "safe_close",
+            "meter_check"
+          ],
+          "present": [
+            "S2"
+          ],
+          "receiptNote": "resident signed receipt",
+          "meterPerformer": "S2",
+          "ownerAtClose": "S2"
+        },
+        "proof": "6g4EcpDqmI3x4pAUUY2R0nuHzQMoHCdBcq9Wbrj0L1guR0WXLU0AepTu39VRTUtGG3XzbF5YDTktdgx17htNDQ",
+        "actorId": null,
+        "status": "active",
+        "withdrawnAt": null
+      },
+      "lateFlush": [
+        {
+          "messageId": "msg-s1-late-start-28",
+          "evidenceId": "EV-790835da0df3",
+          "status": "verified",
+          "verdict": "verified",
+          "reasons": [],
+          "duplicate": false
+        },
+        {
+          "messageId": "msg-s1-handover-stop",
+          "evidenceId": "EV-4f7197652a00",
+          "status": "verified",
+          "verdict": "verified",
+          "reasons": [],
+          "duplicate": false
+        }
+      ],
+      "pArrival36": {
+        "presenceId": "PR-06c5aedf8c71",
+        "at": 1796348160000,
+        "workerId": null,
+        "residentId": "resident-P",
+        "orderId": "P",
+        "location": "",
+        "kind": "resident_arrival_for_offered_window",
+        "detail": {
+          "note": "备选/后续时段到场；若工单已交付不得重开"
+        }
+      },
+      "pStartResult": {
+        "messageId": "msg-s2-p-start-B",
+        "evidenceId": "EV-58a9811698b7",
+        "status": "verified",
+        "verdict": "verified",
+        "reasons": [],
+        "duplicate": false
+      },
+      "pInspectResult": {
+        "messageId": "msg-s2-p-inspect-B",
+        "evidenceId": "EV-5f2fc4768572",
+        "status": "verified",
+        "verdict": "verified",
+        "reasons": [],
+        "duplicate": false
+      },
+      "pWitness": {
+        "attestationId": "att-p-delivery-B",
+        "at": 1796348230000,
+        "residentId": "resident-P",
+        "orderId": "P",
+        "type": "delivery_witness",
+        "workerId": "S2",
+        "badgeId": "badge-S2",
+        "grantId": "G-1d0ce4b17fc6",
+        "stepCode": "short_inspection",
+        "result": "confirmed",
+        "payload": {
+          "confirmedSteps": [
+            "short_inspection"
+          ],
+          "signed": "resident signs visit"
+        },
+        "proof": "GWlDK4nXK3pPuk8A-xSBbHrLI0UsiYGCXdj3ZmLfUyIqCkACG9drDxEAxxvb9_ugjJ_DbEJxs6B1jvKDJnxGAA",
+        "actorId": null,
+        "status": "active",
+        "withdrawnAt": null
+      },
+      "probeCross": {
+        "messageId": "msg-probe-cross-household",
+        "evidenceId": "EV-17d52fb4c9b1",
+        "status": "rejected",
+        "verdict": "rejected",
+        "reasons": [
+          "resident_confirmation_missing",
+          "scope_order_mismatch"
+        ],
+        "duplicate": false
+      },
+      "probeActor": {
+        "messageId": "msg-probe-actor-mismatch",
+        "evidenceId": "EV-4da281212772",
+        "status": "rejected",
+        "verdict": "rejected",
+        "reasons": [
+          "qualification_not_held_at_observed_time",
+          "resident_confirmation_missing",
+          "grant_actor_mismatch"
+        ],
+        "duplicate": false
+      },
+      "probeStale": {
+        "messageId": "msg-probe-stale-after-handover",
+        "evidenceId": "EV-2e65f87c6174",
+        "status": "pending",
+        "verdict": "pending",
+        "reasons": [
+          "grant_superseded_at_observed_time",
+          "resident_confirmation_missing"
+        ],
+        "duplicate": false
+      },
+      "closures": {
+        "O": {
+          "closureId": "CL-4853d5f31b6c",
+          "orderId": "O",
+          "closedAt": 1796348280000,
+          "closedBy": "scheduler-desk",
+          "segments": [
+            {
+              "stepCode": "start",
+              "stepLabel": "开始与身份范围核验",
+              "evidenceId": "EV-beeaff8bfa00",
+              "messageId": "msg-s1-start-24",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-6a9245110716",
+              "type": "visit_started",
+              "observedAt": 1796347450000,
+              "receivedAt": 1796347451000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-start",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "start",
+              "stepLabel": "开始与身份范围核验",
+              "evidenceId": "EV-790835da0df3",
+              "messageId": "msg-s1-late-start-28",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-6a9245110716",
+              "type": "evidence_recorded",
+              "observedAt": 1796347710000,
+              "receivedAt": 1796348040000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-start",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "key_operation",
+              "stepLabel": "关键维修操作",
+              "evidenceId": "EV-e6cfa148fded",
+              "messageId": "msg-s1-keyop-baseline",
+              "workerId": "S1",
+              "badgeId": "badge-S1-old",
+              "keyId": "key-S1-old",
+              "deviceEpoch": 1,
+              "grantId": "G-6a9245110716",
+              "type": "action_recorded",
+              "observedAt": 1796347100000,
+              "receivedAt": 1796347101000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-keyop",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "safe_close",
+              "stepLabel": "安全收尾",
+              "evidenceId": "EV-9114c88ba8b5",
+              "messageId": "msg-s2-safe-close-B",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-b69bc8a653ec",
+              "type": "action_recorded",
+              "observedAt": 1796347940000,
+              "receivedAt": 1796347941000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-close-B",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "meter_check",
+              "stepLabel": "计量表具检查",
+              "evidenceId": "EV-679bdf6ac0c7",
+              "messageId": "msg-s2-meter-B",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-b69bc8a653ec",
+              "type": "action_recorded",
+              "observedAt": 1796347985000,
+              "receivedAt": 1796347996000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-o-delivery-B",
+              "relayBadgeId": null,
+              "pendingReason": null
+            }
+          ],
+          "witnesses": [
+            {
+              "attestationId": "att-o-delivery-B",
+              "residentId": "resident-O",
+              "at": 1796347995000,
+              "result": "confirmed",
+              "payload": {
+                "confirmedSteps": [
+                  "start",
+                  "key_operation",
+                  "safe_close",
+                  "meter_check"
+                ],
+                "present": [
+                  "S2"
+                ],
+                "receiptNote": "resident signed receipt",
+                "meterPerformer": "S2",
+                "ownerAtClose": "S2"
+              }
+            }
+          ],
+          "handovers": [
+            {
+              "handoverId": "HO-0bfe88967d43",
+              "fromWorkerId": "S1",
+              "toWorkerId": "S2",
+              "effectiveAt": 1796347790000,
+              "witnessAttestationId": "ATT-e37b4e9c9963",
+              "remainingSteps": [
+                "safe_close",
+                "meter_check"
+              ]
+            }
+          ],
+          "grantIds": [
+            "G-6a9245110716",
+            "G-b69bc8a653ec"
+          ],
+          "evidenceIds": [
+            "EV-beeaff8bfa00",
+            "EV-790835da0df3",
+            "EV-e6cfa148fded",
+            "EV-9114c88ba8b5",
+            "EV-679bdf6ac0c7"
+          ]
+        },
+        "P": {
+          "closureId": "CL-dda7e2bd80b4",
+          "orderId": "P",
+          "closedAt": 1796348280000,
+          "closedBy": "scheduler-desk",
+          "segments": [
+            {
+              "stepCode": "short_inspection",
+              "stepLabel": "短时入户检查",
+              "evidenceId": "EV-58a9811698b7",
+              "messageId": "msg-s2-p-start-B",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-1d0ce4b17fc6",
+              "type": "visit_started",
+              "observedAt": 1796348180000,
+              "receivedAt": 1796348181000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-p-start",
+              "relayBadgeId": null,
+              "pendingReason": null
+            },
+            {
+              "stepCode": "short_inspection",
+              "stepLabel": "短时入户检查",
+              "evidenceId": "EV-5f2fc4768572",
+              "messageId": "msg-s2-p-inspect-B",
+              "workerId": "S2",
+              "badgeId": "badge-S2",
+              "keyId": "key-S2",
+              "deviceEpoch": 1,
+              "grantId": "G-1d0ce4b17fc6",
+              "type": "action_recorded",
+              "observedAt": 1796348225000,
+              "receivedAt": 1796348232000,
+              "verdict": "verified",
+              "status": "verified",
+              "reviewed": false,
+              "attestationId": "att-p-delivery-B",
+              "relayBadgeId": null,
+              "pendingReason": null
+            }
+          ],
+          "witnesses": [
+            {
+              "attestationId": "att-p-delivery-B",
+              "residentId": "resident-P",
+              "at": 1796348230000,
+              "result": "confirmed",
+              "payload": {
+                "confirmedSteps": [
+                  "short_inspection"
+                ],
+                "signed": "resident signs visit"
+              }
+            }
+          ],
+          "handovers": [],
+          "grantIds": [
+            "G-1d0ce4b17fc6"
+          ],
+          "evidenceIds": [
+            "EV-58a9811698b7",
+            "EV-5f2fc4768572"
+          ]
+        }
+      }
+    },
+    "stepLog": [
+      {
+        "at": 1796347440000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347620000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347680000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347680000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347745000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347750000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347755000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347760000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347765000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347770000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347780000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347790000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347800000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347805000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347920000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347930000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796347995000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796348040000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796348160000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796348180000,
+        "ok": true,
+        "output": null
+      },
+      {
+        "at": 1796348230000,
+        "ok": true,
+        "output": null
+      }
+    ]
+  }
+}

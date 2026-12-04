@@ -1,13 +1,26 @@
 {
   "name": "cc-field-badge-evidence",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=20"
   },
+  "bin": {
+    "cc-badge": "src/cli.mjs"
+  },
   "scripts": {
+    "start": "node src/cli.mjs serve",
+    "serve:demo": "node src/cli.mjs serve --demo handover-a",
+    "serve:demo:b": "node src/cli.mjs serve --demo handover-b",
+    "serve:demo:life": "node src/cli.mjs serve --demo lifecycle",
+    "replay:handover": "node src/cli.mjs replay handover --branch all",
+    "replay:handover:a": "node src/cli.mjs replay handover --branch A",
+    "replay:handover:b": "node src/cli.mjs replay handover --branch B",
+    "replay:lifecycle": "node src/cli.mjs replay lifecycle",
+    "replay:batch": "node src/cli.mjs replay batch fixtures/lifecycle-batch.json",
     "check": "node src/check-scenario.mjs fixtures/scenario.json",
     "test": "node --test"
-  }
+  },
+  "description": "燃气企业智能工牌授权、资格、同意与服务见证协调服务（本地合成回放，零第三方运行依赖）"
 }

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>燃气智能工牌 · 授权与服务见证台</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --panel: #ffffff; --ink: #16233a; --muted: #5d6b82; --line: #dce3ee;
+    --brand: #0f4c81; --brand2: #1271a8; --accent: #c8741a;
+    --green: #1a7f4b; --green-bg: #e4f4ea; --amber: #9a6200; --amber-bg: #fdf0d9;
+    --red: #b3261e; --red-bg: #fde8e6; --blue-bg: #e6f0fa; --gray-bg: #eef1f6;
+    --shadow: 0 1px 3px rgba(16, 32, 56, .08), 0 6px 20px rgba(16, 32, 56, .06);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
+  header.top { background: linear-gradient(120deg, #0b3a63, #0f4c81 55%, #1271a8); color: #fff; padding: 18px 28px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header.top .logo { width: 42px; height: 42px; border-radius: 10px; background: rgba(255,255,255,.14); display: grid; place-items: center; font-size: 22px; }
+  header.top h1 { font-size: 19px; margin: 0; letter-spacing: .5px; }
+  header.top p { margin: 3px 0 0; font-size: 12.5px; color: #cfe2f3; }
+  header.top .spacer { flex: 1; }
+  .health { font-size: 12px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); padding: 6px 12px; border-radius: 999px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 22px 28px 60px; }
+  nav.tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  nav.tabs button { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 10px 20px; border-radius: 10px 10px 0 0; cursor: pointer; font-size: 14px; font-weight: 600; }
+  nav.tabs button.active { background: var(--brand); color: #fff; border-color: var(--brand); box-shadow: var(--shadow); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px; }
+  .panel h2 { margin: 0 0 14px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .panel h2 .sub { font-weight: 400; font-size: 12px; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 4px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fbfcfe; }
+  .card .n { font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .card .l { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .card.entry .n { color: var(--brand2); } .card.wrapup .n { color: #6a3fb5; }
+  .card.pending .n { color: var(--amber); } .card.delivered .n { color: var(--green); } .card.blocked .n { color: var(--red); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; background: #f8fafd; position: sticky; top: 0; }
+  tr:hover td { background: #f8fbff; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .b-entry_allowed { background: var(--blue-bg); color: var(--brand); }
+  .b-wrapup_continuable { background: #efe7fb; color: #5b329e; }
+  .b-evidence_pending { background: var(--amber-bg); color: var(--amber); }
+  .b-delivered { background: var(--green-bg); color: var(--green); }
+  .b-blocked { background: var(--red-bg); color: var(--red); }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 11.5px; background: var(--gray-bg); color: var(--muted); margin: 1px 2px; }
+  .tag.ok { background: var(--green-bg); color: var(--green); } .tag.no { background: var(--red-bg); color: var(--red); }
+  .tag.warn { background: var(--amber-bg); color: var(--amber); }
+  button.btn { border: 0; border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--brand); color: #fff; }
+  button.btn.secondary { background: var(--gray-bg); color: var(--ink); }
+  button.btn.green { background: var(--green); } button.btn.amber { background: var(--accent); }
+  button.btn.sm { padding: 4px 10px; font-size: 12px; }
+  button.btn:disabled { opacity: .5; cursor: not-allowed; }
+  form.inline { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  input, select { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; min-width: 130px; background: #fff; color: var(--ink); }
+  input:focus { outline: 2px solid #9cc3e6; border-color: var(--brand2); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 980px) { .grid2 { grid-template-columns: 1fr; } }
+  .muted { color: var(--muted); } .small { font-size: 12px; }
+  .banner { border-radius: 10px; padding: 12px 16px; font-weight: 600; margin-bottom: 14px; }
+  .banner.ok { background: var(--green-bg); color: var(--green); border: 1px solid #bfe3cd; }
+  .banner.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid #f0d9ae; }
+  .banner.err { background: var(--red-bg); color: var(--red); border: 1px solid #f3c4c0; }
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li { padding: 7px 0; border-bottom: 1px dashed var(--line); display: flex; gap: 8px; align-items: flex-start; }
+  .checklist li:last-child { border-bottom: 0; }
+  .timeline { border-left: 3px solid var(--line); margin-left: 6px; padding-left: 16px; }
+  .timeline .ev { position: relative; padding: 0 0 14px; }
+  .timeline .ev::before { content: ""; position: absolute; left: -23px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--brand2); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .toast { position: fixed; right: 22px; bottom: 22px; background: #16233a; color: #fff; padding: 12px 18px; border-radius: 10px; box-shadow: var(--shadow); max-width: 420px; opacity: 0; transform: translateY(10px); transition: .25s; pointer-events: none; z-index: 50; white-space: pre-wrap; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.err { background: #7a1d18; }
+  .hidden { display: none !important; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 10px 0 30px; }
+  code.api { background: var(--gray-bg); padding: 1px 6px; border-radius: 5px; }
+  .scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">🛡️</div>
+  <div>
+    <h1>燃气维修智能工牌 · 授权与服务见证台</h1>
+    <p>资格（工种/区域/有效期）· 工单作用域授权 · 工牌绑定代际与密钥 · 住户可核对见证 ｜ 本地合成环境，不连接真实设施</p>
+  </div>
+  <div class="spacer"></div>
+  <div class="health" id="health">连接中…</div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs">
+    <button data-tab="board" class="active">🧑‍💼 调度看板</button>
+    <button data-tab="resident">🏠 住户核验</button>
+    <button data-tab="worker">👷 维修员工牌</button>
+    <button data-tab="api">🔌 接口与回放</button>
+  </nav>
+
+  <!-- ================= 调度看板 ================= -->
+  <section id="tab-board">
+    <div class="panel">
+      <h2>工单状态分桶 <span class="sub">查询明确区分：可进入 / 可继续收尾 / 待核证据 / 已经交付</span>
+        <span style="flex:1"></span>
+        <button class="btn secondary sm" onclick="loadBoard()">刷新</button>
+      </h2>
+      <div class="cards" id="bucketCards"></div>
+    </div>
+
+    <div class="panel">
+      <h2>工单列表与结单 <span class="sub">结单只汇总已验证动作与住户交付见证，不能凭空标记执行</span></h2>
+      <div class="scroll"><table id="orderTable">
+        <thead><tr><th>工单</th><th>房屋/住户</th><th>分桶</th><th>负责人</th><th>未完成步骤</th><th>待核</th><th>预约</th><th>操作</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+
+    <div class="panel">
+      <h2>待核证据队列 <span class="sub">重复/乱序/迟到/旧授权上下文异常在此复核；采纳后才计入步骤</span></h2>
+      <div class="scroll"><table id="reviewTable">
+        <thead><tr><th>消息</th><th>工单</th><th>维修员/工牌</th><th>观察→接收</th><th>原因</th><th>操作</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+
+    <div class="panel">
+      <h2>派发 / 追加作用域授权 <span class="sub">按工单+房屋+步骤范围签发；自动校验资质、区域、工牌密钥状态</span></h2>
+      <form class="inline" onsubmit="return doDispatch(event)">
+        <label class="field">工单 ID<input name="orderId" value="WO-5003" required></label>
+        <label class="field">维修员<input name="workerId" value="W-ZHAO" required></label>
+        <label class="field">工牌 ID<input name="badgeId" value="B-ZHAO-NEW" required></label>
+        <label class="field">步骤（逗号分隔）<input name="steps" value="start,key_operation"></label>
+        <button class="btn" type="submit">签发授权</button>
+      </form>
+      <p class="small muted" style="margin-top:10px">交接/改派/资质变更/证据回传/本地回放请使用 CLI：<code class="api">npm run replay:handover -- --branch all</code>、<code class="api">npm run replay:lifecycle</code>。</p>
+    </div>
+  </section>
+
+  <!-- ================= 住户核验 ================= -->
+  <section id="tab-resident" class="hidden">
+    <div class="panel">
+      <h2>住户服务见证核对 <span class="sub">输入本人住户 ID 与工单 ID，核对人员身份、资质、工牌、授权范围、实际动作与见证</span></h2>
+      <form class="inline" onsubmit="return loadVerify(event)">
+        <label class="field">住户 ID<input name="residentId" id="rv-resident" value="resident-O" required></label>
+        <label class="field">工单 ID<input name="orderId" id="rv-order" value="O" required></label>
+        <button class="btn" type="submit">核对</button>
+        <button class="btn secondary" type="button" onclick="fillResidentDemo('B')">载入交接分支B示例</button>
+      </form>
+    </div>
+    <div id="verifyResult"><p class="muted">尚未查询。若服务以 <code class="api">--demo handover-a/b</code> 启动，可直接使用默认的 resident-O / O。</p></div>
+  </section>
+
+  <!-- ================= 维修员工牌 ================= -->
+  <section id="tab-worker" class="hidden">
+    <div class="panel">
+      <h2>维修员 / 工牌上下文 <span class="sub">工牌离线可验证的授权、资质有效期、绑定代际与密钥状态</span></h2>
+      <form class="inline" onsubmit="return loadWorker(event)">
+        <label class="field">维修员 ID<input name="workerId" id="wv-worker" value="S1" required></label>
+        <button class="btn" type="submit">查询上下文</button>
+      </form>
+    </div>
+    <div id="workerResult"><p class="muted">尚未查询。</p></div>
+  </section>
+
+  <!-- ================= 接口说明 ================= -->
+  <section id="tab-api" class="hidden">
+    <div class="panel">
+      <h2>可复用入口</h2>
+      <div class="grid2">
+        <div>
+          <h3>调度人员</h3>
+          <ul class="small" style="line-height:1.9">
+            <li><code class="api">GET /api/board</code> 四桶看板 + 复核队列</li>
+            <li><code class="api">POST /api/dispatch</code> 派发精确作用域授权</li>
+            <li><code class="api">POST /api/orders/:id/reassign</code> 改派</li>
+            <li><code class="api">POST /api/admin/qualifications/:id/change</code> 资质暂停/恢复</li>
+            <li><code class="api">POST /api/admin/badges/:id/state</code> 工牌失联/密钥吊销</li>
+            <li><code class="api">POST /api/handovers</code> 见证交接</li>
+            <li><code class="api">POST /api/evidence/:id/review</code> 证据复核</li>
+            <li><code class="api">POST /api/orders/:id/close</code> 结单（校验证据+见证）</li>
+          </ul>
+        </div>
+        <div>
+          <h3>维修人员 / 工牌</h3>
+          <ul class="small" style="line-height:1.9">
+            <li><code class="api">POST /api/badge/sync</code> 同步授权与状态水位</li>
+            <li><code class="api">POST /api/badge/events</code> 回传签名事件（支持批量/重复/补传）</li>
+            <li><code class="api">GET /api/worker/:id/context</code> 可进入/可继续收尾判定</li>
+            <li>本地回放：<code class="api">npm run replay:handover -- --branch A|B|all</code></li>
+            <li>另一批次：<code class="api">npm run replay:lifecycle</code></li>
+            <li>任意批次：<code class="api">node src/cli.mjs replay batch fixtures/lifecycle-batch.json</code></li>
+          </ul>
+        </div>
+        <div>
+          <h3>住户</h3>
+          <ul class="small" style="line-height:1.9">
+            <li><code class="api">GET /api/resident/:rid/verify/:oid</code> 服务见证核对档案</li>
+            <li><code class="api">GET /api/resident/:rid/orders</code> 本人工单列表</li>
+            <li><code class="api">POST /api/resident/attest</code> 身份范围确认/签收/交付见证/撤回/改约签署</li>
+          </ul>
+          <h3>启动服务</h3>
+          <p class="small"><code class="api">npm start</code>（默认 127.0.0.1:4173）<br>
+          带演示数据：<code class="api">npm run serve:demo -- handover-a</code> 或 <code class="api">handover-b</code> / <code class="api">lifecycle</code></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>cc-field-badge-evidence · Node.js 内置模块实现 · 所有人员/工牌/工单/时间均为本地合成数据 · 不模拟实际燃气操作</footer>
+
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+function toast(msg, isErr=false){ const t=$('#toast'); t.textContent=msg; t.className='toast show'+(isErr?' err':''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='toast', 4200); }
+async function api(path, opts={}){
+  const res = await fetch(path, { headers:{'content-type':'application/json'}, ...opts });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw Object.assign(new Error(data.message||res.statusText), { code:data.error, details:data.details });
+  return data;
+}
+function fmtTime(ms){ if(ms==null) return '—'; return new Date(ms).toLocaleString('zh-CN',{hour12:false, month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+function esc(s){ return String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function bucketBadge(b){ return `<span class="badge b-${b}">${ ({entry_allowed:'可进入',wrapup_continuable:'可继续收尾',evidence_pending:'待核证据',delivered:'已经交付',blocked:'无法办理'}[b]||b) }</span>`; }
+
+$$('nav.tabs button').forEach(btn=>btn.addEventListener('click',()=>{
+  $$('nav.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  for(const id of ['board','resident','worker','api']) $('#tab-'+id).classList.toggle('hidden', id!==btn.dataset.tab);
+  if(btn.dataset.tab==='board') loadBoard();
+}));
+
+async function loadHealth(){ try{ const h=await api('/api/health'); $('#health').textContent=`服务正常 · 状态版本 r${h.revision} · ${new Date(h.time).toLocaleTimeString('zh-CN',{hour12:false})}`; }catch(e){ $('#health').textContent='服务未连接'; } }
+
+async function loadBoard(){
+  try{
+    const b = await api('/api/board');
+    const cards = [['entry_allowed','可进入'],['wrapup_continuable','可继续收尾'],['evidence_pending','待核证据'],['delivered','已经交付'],['blocked','异常/阻塞']];
+    $('#bucketCards').innerHTML = cards.map(([k,l])=>`<div class="card ${k}"><div class="n">${b.buckets[k]??0}</div><div class="l">${l}</div></div>`).join('');
+    $('#orderTable tbody').innerHTML = b.orders.map(o=>`<tr>
+      <td><b>${esc(o.orderId)}</b><br><span class="small muted">${esc(o.title)}</span></td>
+      <td>${esc(o.householdId)}<br><span class="small muted">${esc(o.residentId)}</span></td>
+      <td>${bucketBadge(o.bucket)}</td>
+      <td>${esc(o.ownerLabel||o.ownerWorkerId||'—')}</td>
+      <td>${o.missingSteps.length? o.missingSteps.map(s=>`<span class="tag warn">${esc(s)}</span>`).join('') : '<span class="tag ok">齐全</span>'}</td>
+      <td>${o.pendingCount? `<span class="tag warn">${o.pendingCount}</span>` : '—'}</td>
+      <td class="small">${o.appointment? `${fmtTime(o.appointment.start).slice(6)}<br>${esc(o.appointment.status)}`:'—'}</td>
+      <td>${o.closedAt? `<span class="tag ok">已结单</span>` : `<button class="btn green sm" onclick="closeOrder('${o.orderId}')">结单</button>`}</td>
+    </tr>`).join('') || '<tr><td colspan="8" class="muted">暂无工单（可用 CLI 回放或 POST /api/orders 创建）</td></tr>';
+    $('#reviewTable tbody').innerHTML = b.reviewQueue.map(e=>`<tr>
+      <td class="mono">${esc(e.messageId)}<br><span class="muted">${esc(e.evidenceId)}</span></td>
+      <td>${esc(e.orderId)}<br><span class="small muted">${esc(e.stepCode||'')}</span></td>
+      <td>${esc(e.workerId)}<br><span class="small muted">${esc(e.badgeId)}</span></td>
+      <td class="small">观察 ${fmtTime(e.observedAt)}<br>接收 ${fmtTime(e.receivedAt)}</td>
+      <td class="small">${esc(e.pendingReason||e.reasons.join(', '))}${e.relayBadgeId?`<br><span class="tag">替换牌补传 ${esc(e.relayBadgeId)}</span>`:''}</td>
+      <td style="white-space:nowrap">
+        <button class="btn green sm" onclick="reviewEvidence('${e.evidenceId}','accept')">采纳</button>
+        <button class="btn amber sm" onclick="reviewEvidence('${e.evidenceId}','reject')">驳回</button>
+      </td></tr>`).join('') || '<tr><td colspan="6" class="muted">队列为空</td></tr>';
+  }catch(e){ toast('看板加载失败：'+e.message, true); }
+}
+
+async function closeOrder(id){
+  if(!confirm(`确认对工单 ${id} 执行后台结单？系统将校验已验证动作与住户交付见证。`)) return;
+  try{ const r=await api(`/api/orders/${encodeURIComponent(id)}/close`,{method:'POST',body:JSON.stringify({actorId:'console-dispatcher'})}); toast(`工单 ${id} 已结单：${r.closure.segments.length} 个分段、${r.closure.witnesses.length} 份住户见证`); loadBoard(); }
+  catch(e){ toast(`结单被拒绝：${e.message}`, true); }
+}
+async function reviewEvidence(id, decision){
+  const note = decision==='accept' ? '调度核对现场与住户确认后采纳' : '调度复核：授权/同意上下文不足，驳回';
+  try{ await api(`/api/evidence/${encodeURIComponent(id)}/review`,{method:'POST',body:JSON.stringify({decision,reviewerId:'console-dispatcher',note})}); toast(`证据 ${id} 已${decision==='accept'?'采纳':'驳回'}`); loadBoard(); }
+  catch(e){ toast('复核失败：'+e.message, true); }
+}
+async function doDispatch(ev){
+  ev.preventDefault(); const f=ev.target;
+  const steps=f.steps.value.split(',').map(s=>s.trim()).filter(Boolean);
+  try{ const r=await api('/api/dispatch',{method:'POST',body:JSON.stringify({orderId:f.orderId.value.trim(),workerId:f.workerId.value.trim(),badgeId:f.badgeId.value.trim(),steps,reason:'console dispatch'})});
+    toast(`已签发授权 ${r.grant.grantId}：${r.grant.scopeSteps.join('+')}（验签 ${r.grant.signature?'带签名':'无'}）`); loadBoard(); }
+  catch(e){ toast('派发被拒绝：'+e.message+(e.details?.tradeCode?`（${e.details.tradeCode}/${e.details.regionCode}）`:''), true); }
+  return false;
+}
+
+function fillResidentDemo(branch){ $('#rv-resident').value='resident-O'; $('#rv-order').value='O'; loadVerify({preventDefault(){}, target: document.querySelector('#tab-resident form')}); }
+async function loadVerify(ev){
+  ev?.preventDefault?.();
+  const residentId=$('#rv-resident').value.trim(), orderId=$('#rv-order').value.trim();
+  const box=$('#verifyResult'); box.innerHTML='<p class="muted">核对中…</p>';
+  try{
+    const d = await api(`/api/resident/${encodeURIComponent(residentId)}/verify/${encodeURIComponent(orderId)}`);
+    const o=d.order;
+    box.innerHTML = `
+      <div class="banner ${d.verifiable?'ok':'warn'}">${d.verifiable?'✅ 核对通过：身份、资质、授权范围、动作证据与住户见证一致':'⚠️ 档案可核对，但存在待核/缺失项（见检查清单），暂不能视为完整交付'}</div>
+      <div class="grid2">
+        <div class="panel" style="box-shadow:none;margin:0">
+          <h2>一致性检查</h2>
+          <ul class="checklist">${d.checks.map(c=>`<li><span>${c.ok?'✅':'⚠️'}</span><span>${esc(c.name)}</span></li>`).join('')}</ul>
+          <h2 style="margin-top:16px">办理人员与资质/工牌</h2>
+          <div class="scroll"><table><thead><tr><th>人员</th><th>资质（工种/区域/当前有效）</th><th>工牌（代际/密钥）</th></tr></thead><tbody>
+          ${d.workers.map(w=>`<tr><td><b>${esc(w.label)}</b><br><span class="mono small">${esc(w.workerId)}</span></td>
+            <td>${w.qualifications.map(q=>`<span class="tag ${q.holdsAt?'ok':'no'}">${esc(q.tradeCode)}@${esc(q.regionCode)} ${q.holdsAt?'有效':'失效'}</span>`).join('')||'<span class="muted">无登记资质</span>'}</td>
+            <td>${w.badges.map(b=>`<span class="tag ${b.keyStatus==='active'?'ok':'warn'}">${esc(b.badgeId)} g${b.epoch} key=${esc(b.keyStatus)}/${esc(b.status)}</span>`).join('')||'—'}</td></tr>`).join('')}
+          </tbody></table></div>
+        </div>
+        <div class="panel" style="box-shadow:none;margin:0">
+          <h2>服务见证时间线 <span class="sub">谁在何种授权下做了什么</span></h2>
+          <div class="timeline">
+            ${o.attestations.map(a=>`<div class="ev"><b>${attLabel(a.type)}</b> <span class="small muted">${fmtTime(a.at)} · ${esc(a.residentId)}${a.workerId?` → ${esc(a.workerId)}`:''}</span><br><span class="small">${esc(a.stepCode||a.result||'')} ${a.status==='withdrawn'?'<span class="tag no">已撤回</span>':''}${a.payload?.present?` · 在场：${a.payload.present.join('、')}`:''}</div>`).join('')}
+            ${o.segments.map(s=>`<div class="ev"><b>${esc(s.stepLabel)}</b> <span class="tag ${s.verdict==='verified'||s.verdict==='verified_reviewed'?'ok':'warn'}">${esc(s.verdict)}</span><br><span class="small">${esc(s.workerId)} · ${esc(s.badgeId)} · 授权 <span class="mono">${esc(s.grantId)}</span> · 观察 ${fmtTime(s.observedAt)}${s.relayBadgeId?` · 替换牌 ${esc(s.relayBadgeId)} 补传`:''}${s.attestationId?` · 签收 <span class="mono">${esc(s.attestationId)}</span>`:''}</span></div>`).join('')}
+            ${o.handovers.map(h=>`<div class="ev"><b>现场交接</b> <span class="small">${esc(h.fromWorkerId)} → ${esc(h.toWorkerId)}，范围 ${h.remainingSteps.map(esc).join('+')}，住户见证 <span class="mono">${esc(h.witnessAttestationId)}</span> @ ${fmtTime(h.effectiveAt)}</span></div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="box-shadow:none;margin-top:18px">
+        <h2>授权能力与证据明细</h2>
+        <div class="scroll"><table><thead><tr><th>授权</th><th>人员/工牌/代际</th><th>精确范围</th><th>状态（查询时刻）</th><th>签名</th></tr></thead><tbody>
+        ${o.grants.map(g=>`<tr><td class="mono">${esc(g.grantId)}<br><span class="muted">r${g.revision}</span></td><td>${esc(g.workerId)}<br>${esc(g.badgeId)} / g${g.bindingGeneration} / ${esc(g.keyId)}</td><td>${g.scopeSteps.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</td><td><span class="tag ${g.stateAtQuery==='active'?'ok':'warn'}">${esc(g.stateAtQuery)}</span></td><td>${g.signatureValid?'<span class="tag ok">验签通过</span>':'<span class="tag no">验签失败</span>'}</td></tr>`).join('')}
+        </tbody></table></div>
+        ${o.pendingEvidence.length? `<h2 style="margin-top:16px">待核证据</h2><div class="scroll"><table><thead><tr><th>消息</th><th>原因</th><th>原始原因码</th></tr></thead><tbody>${o.pendingEvidence.map(e=>`<tr><td class="mono">${esc(e.messageId)}</td><td>${esc(e.pendingReason||'')}</td><td class="small mono">${esc(e.reasons.join(' | '))}</td></tr>`).join('')}</tbody></table></div>`:''}
+      </div>`;
+  }catch(e){ box.innerHTML=`<div class="banner err">查询失败：${esc(e.message)}${e.code?`（${esc(e.code)}）`:''}</div>`; }
+  return false;
+}
+function attLabel(t){ return ({identity_scope_confirm:'身份与服务范围确认',step_confirm:'动作现场签收',join_allow:'允许加入本工单',routing_consent:'同意办理路径',handover_witness:'交接见证',delivery_witness:'交付结果见证',withdraw_consent:'撤回同意',reschedule_sign:'签署改约',presence_note:'到场事实'}[t]||t); }
+
+async function loadWorker(ev){
+  ev?.preventDefault?.();
+  const workerId=$('#wv-worker').value.trim(); const box=$('#workerResult'); box.innerHTML='<p class="muted">查询中…</p>';
+  try{
+    const d=await api(`/api/worker/${encodeURIComponent(workerId)}/context`);
+    box.innerHTML=`
+      <div class="panel" style="box-shadow:none">
+        <h2>${esc(d.label)} <span class="sub">${esc(d.workerId)} · ${esc(d.role)}</span></h2>
+        <h3>资质</h3>
+        <div class="scroll"><table><thead><tr><th>工种</th><th>区域</th><th>有效期起</th><th>有效期止</th><th>当前状态</th><th>查询时刻有效</th></tr></thead><tbody>
+        ${d.qualifications.map(q=>`<tr><td>${esc(q.tradeCode)}</td><td>${esc(q.regionCode)}</td><td class="small">${fmtTime(q.validFrom)}</td><td class="small">${fmtTime(q.validTo)}</td><td>${esc(q.currentStatus)}</td><td>${q.holdsAt?'<span class="tag ok">是</span>':'<span class="tag no">否</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">无资质记录</td></tr>'}
+        </tbody></table></div>
+        <h3 style="margin-top:16px">工牌与密钥</h3>
+        <div class="scroll"><table><thead><tr><th>工牌</th><th>绑定代际</th><th>密钥 ID</th><th>工牌状态</th><th>密钥状态</th></tr></thead><tbody>
+        ${d.badges.map(b=>`<tr><td class="mono">${esc(b.badgeId)}</td><td>g${b.epoch}</td><td class="mono">${esc(b.keyId)}</td><td>${esc(b.status)}</td><td><span class="tag ${b.keyStatus==='active'?'ok':'warn'}">${esc(b.keyStatus)}</span></td></tr>`).join('')||'<tr><td colspan="5" class="muted">无工牌</td></tr>'}
+        </tbody></table></div>
+      </div>
+      <div class="panel" style="box-shadow:none">
+        <h2>工单授权与办理判定</h2>
+        ${d.access.length? d.access.map(a=>`<div class="checklist" style="margin-bottom:14px">
+          <li><span>📋</span><span><b class="mono">${esc(a.orderId)}</b> ${bucketBadge(a.bucket)} ${a.owner?'<span class="tag">当前负责人</span>':''}
+            <br><span class="small">可进入：${a.canEnter?'<span class="tag ok">是</span>':'<span class="tag no">否</span>'}｜可继续收尾：${a.canContinueWrapup?'<span class="tag ok">是</span>':'<span class="tag no">否</span>'}</span>
+            <br>${a.grantChecks.map(g=>`<span class="tag ${g.authorized?'ok':'no'}">${esc(g.grantId)} ${esc(g.state)} [${g.scopeSteps.map(esc).join('+')}] 工牌=${esc(g.badgeId)}/g${g.bindingGeneration}/key=${esc(g.badgeKeyStatus)} 验签=${g.signatureValid?'✓':'✗'}</span>`).join(' ')}
+            <br>${a.grantChecks.flatMap(g=>g.qualChecks).map(q=>`<span class="tag ${q.ok?'ok':'no'}">${esc(q.step)}${q.qualTrade?`/需${esc(q.qualTrade)}`:''}:${q.ok?'资质满足':'资质缺失'}</span>`).join(' ')}
+          </span></li></div>`).join('') : '<p class="muted">该人员当前没有任何工单授权。</p>'}
+      </div>`;
+  }catch(e){ box.innerHTML=`<div class="banner err">查询失败：${esc(e.message)}</div>`; }
+  return false;
+}
+
+loadHealth(); loadBoard(); setInterval(loadHealth, 15000);
+api('/api/demo').then(d=>{ const def=d.demo?.defaults; if(!def) return; if(def.residentId) $('#rv-resident').value=def.residentId; if(def.orderId) $('#rv-order').value=def.orderId; if(def.workerId) $('#wv-worker').value=def.workerId; }).catch(()=>{});
+</script>
+</body>
+</html>
