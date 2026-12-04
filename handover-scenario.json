@@ -1,32 +1,39 @@
 {
   "contract": {
-    "order": "O",
-    "remaining": [
-      "safe-close",
-      "meter-check"
-    ],
-    "roles": {
-      "old": "S1",
-      "new": "S2"
-    },
-    "rights": {
-      "safe-close": [
+    "first": "O",
+    "second": "P",
+    "localStopWitness": "resident signed receipt with S1 and S2 present",
+    "consent": {
+      "O": [
         "S1",
         "S2"
       ],
-      "meter-check": [
+      "P": [
         "S2"
       ]
     },
-    "consent": {
-      "oldUntil": 31,
-      "newFrom": 29,
-      "canWitnessSplit": true
+    "nextVisit": {
+      "P": {
+        "confirmed": [
+          30,
+          31
+        ],
+        "alternative": [
+          36,
+          38
+        ],
+        "requiresSignedMove": true
+      }
     },
-    "window": [
-      29,
-      33
-    ]
+    "continuity": {
+      "O": {
+        "S1CanCompleteAt": 30,
+        "S2IfAcceptsMustStayUntil": 32,
+        "metersRequiresS2At": 33
+      }
+    },
+    "secondVisitDurationMinutes": 1,
+    "closeOnResidentWitnessOnly": true
   },
   "before": [
     {
@@ -62,71 +69,161 @@
       "order": "O",
       "value": "unknown",
       "at": 29
-    }
-  ],
-  "branches": [
+    },
     [
+      28,
+      "follow-on-visit-already-confirmed",
+      "P",
+      "S2",
+      [
+        30,
+        31
+      ]
+    ],
+    [
+      29,
+      "resident-consents-either-route",
+      "O",
+      "resident-O"
+    ],
+    [
+      29,
+      "both-available-and-qualified-for-safe-close",
+      "O",
+      "desk"
+    ],
+    [
+      29,
+      "later-window-offered",
+      "P",
+      "S2",
+      [
+        36,
+        38
+      ]
+    ]
+  ],
+  "commonFollowup": [
+    [
+      30,
+      "residents-available",
+      "O",
+      "resident-O"
+    ],
+    [
+      30,
+      "follow-on-arrival",
+      "P",
+      "resident-P"
+    ],
+    [
+      32,
+      "arrival-for-first-meter-check",
+      "O",
+      "S2"
+    ],
+    [
+      34,
+      "late-old-device-witness",
+      "O",
+      "S1",
       {
-        "kind": "source-remains-responsible",
-        "step": "safe-close",
-        "employee": "S1",
-        "at": 29
-      },
-      {
-        "kind": "resident-witnessed",
-        "step": "safe-close",
-        "employee": "S1",
-        "at": 30
-      },
-      {
-        "kind": "resident-witnessed",
-        "step": "meter-check",
-        "employee": "S2",
-        "at": 32
-      },
-      {
-        "kind": "resident-receipt",
-        "order": "O",
-        "at": 33
+        "observedAt": 28,
+        "eligibleStep": "started"
       }
     ],
     [
-      {
-        "kind": "source-stop-witnessed",
-        "step": "safe-close",
-        "employee": "S1",
-        "at": 30
-      },
-      {
-        "kind": "residual-assumed",
-        "step": "safe-close",
-        "employee": "S2",
-        "at": 30
-      },
-      {
-        "kind": "resident-witnessed",
-        "step": "safe-close",
-        "employee": "S2",
-        "at": 31
-      },
-      {
-        "kind": "resident-witnessed",
-        "step": "meter-check",
-        "employee": "S2",
-        "at": 33
-      },
-      {
-        "kind": "old-badge-report",
-        "step": "safe-close",
-        "employee": "S1",
-        "observedAt": 29,
-        "at": 34
-      },
-      {
-        "kind": "resident-receipt",
-        "order": "O",
-        "at": 34
-      }
+      36,
+      "later-visit-arrival",
+      "P",
+      "resident-P"
     ]
-  ]
+  ],
+  "branches": [
+    {
+      "operatorAndActualEvents": [
+        [
+          29,
+          "continue-old-owner",
+          "O",
+          "S1"
+        ],
+        [
+          30,
+          "resident-confirms-safe-close",
+          "O",
+          "S1"
+        ],
+        [
+          30,
+          "actual-visit-start",
+          "P",
+          "S2"
+        ],
+        [
+          31,
+          "resident-signs-visit",
+          "P",
+          "S2"
+        ],
+        [
+          33,
+          "resident-signs-meter-check-and-close",
+          "O",
+          "S2"
+        ]
+      ],
+      "expectedUserVisibleResults": "第一户原维修员负责到底可同时兑现第二户旧预约，第一户仍要分别保留两人的见证。"
+    },
+    {
+      "operatorAndActualEvents": [
+        [
+          29,
+          "signed-follow-on-move",
+          "P",
+          "resident-P",
+          [
+            36,
+            38
+          ]
+        ],
+        [
+          29,
+          "resident-witnessed-stop-and-signed-transfer",
+          "O",
+          "resident-O",
+          {
+            "old": "S1",
+            "new": "S2"
+          }
+        ],
+        [
+          32,
+          "resident-confirms-safe-close",
+          "O",
+          "S2"
+        ],
+        [
+          33,
+          "resident-signs-meter-check-and-close",
+          "O",
+          "S2"
+        ],
+        [
+          36,
+          "actual-visit-start",
+          "P",
+          "S2"
+        ],
+        [
+          37,
+          "resident-signs-visit",
+          "P",
+          "S2"
+        ]
+      ],
+      "expectedUserVisibleResults": "转交必须有现场停手和接班凭据，并在第二户同意改约后才能占用与旧承诺重叠的时间；旧工牌迟报仅归入旧阶段，第二户按新确认实际办理。"
+    }
+  ],
+  "eventFormat": "若为数组，依次记录当地时间、业务动作、发起方、对象、可选凭据。同一时间内先登记有效签收，再根据实际动作更新占用。两组办理各自从共同前序开始，并接收 commonFollowup 中相同的请求和原始来件。"
 }
