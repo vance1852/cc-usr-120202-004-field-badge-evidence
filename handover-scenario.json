@@ -1,0 +1,132 @@
+{
+  "contract": {
+    "order": "O",
+    "remaining": [
+      "safe-close",
+      "meter-check"
+    ],
+    "roles": {
+      "old": "S1",
+      "new": "S2"
+    },
+    "rights": {
+      "safe-close": [
+        "S1",
+        "S2"
+      ],
+      "meter-check": [
+        "S2"
+      ]
+    },
+    "consent": {
+      "oldUntil": 31,
+      "newFrom": 29,
+      "canWitnessSplit": true
+    },
+    "window": [
+      29,
+      33
+    ]
+  },
+  "before": [
+    {
+      "kind": "resident-confirmed-start",
+      "order": "O",
+      "employee": "S1",
+      "at": 24
+    },
+    {
+      "kind": "device-offline",
+      "employee": "S1",
+      "at": 27
+    },
+    {
+      "kind": "redispatch-proposed",
+      "order": "O",
+      "employee": "S2",
+      "at": 28
+    },
+    {
+      "kind": "person-at-door",
+      "employee": "S2",
+      "at": 29
+    },
+    {
+      "kind": "resident-now-allows-join",
+      "order": "O",
+      "employee": "S2",
+      "at": 29
+    },
+    {
+      "kind": "safe-close-state",
+      "order": "O",
+      "value": "unknown",
+      "at": 29
+    }
+  ],
+  "branches": [
+    [
+      {
+        "kind": "source-remains-responsible",
+        "step": "safe-close",
+        "employee": "S1",
+        "at": 29
+      },
+      {
+        "kind": "resident-witnessed",
+        "step": "safe-close",
+        "employee": "S1",
+        "at": 30
+      },
+      {
+        "kind": "resident-witnessed",
+        "step": "meter-check",
+        "employee": "S2",
+        "at": 32
+      },
+      {
+        "kind": "resident-receipt",
+        "order": "O",
+        "at": 33
+      }
+    ],
+    [
+      {
+        "kind": "source-stop-witnessed",
+        "step": "safe-close",
+        "employee": "S1",
+        "at": 30
+      },
+      {
+        "kind": "residual-assumed",
+        "step": "safe-close",
+        "employee": "S2",
+        "at": 30
+      },
+      {
+        "kind": "resident-witnessed",
+        "step": "safe-close",
+        "employee": "S2",
+        "at": 31
+      },
+      {
+        "kind": "resident-witnessed",
+        "step": "meter-check",
+        "employee": "S2",
+        "at": 33
+      },
+      {
+        "kind": "old-badge-report",
+        "step": "safe-close",
+        "employee": "S1",
+        "observedAt": 29,
+        "at": 34
+      },
+      {
+        "kind": "resident-receipt",
+        "order": "O",
+        "at": 34
+      }
+    ]
+  ]
+}
